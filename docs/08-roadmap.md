@@ -1,0 +1,823 @@
+
+# 08. Roadmap y planificación del proyecto
+
+| Información | Detalle |
+|---|---|
+| Proyecto | Osakard Finance |
+| Fase | Investigación y planificación |
+| Versión | 1.0 |
+| Fecha | 30/11/2026 |
+| Estado | Planificación inicial |
+| Metodología | Desarrollo ágil incremental |
+| Presupuesto objetivo | S/ 0 |
+
+## 1. Introducción
+
+El presente documento establece la planificación,
+organización y evolución del desarrollo de
+Osakard Finance.
+
+El proyecto se ejecutará mediante entregas
+incrementales, priorizando la construcción
+de un Producto Mínimo Viable funcional antes
+de incorporar capacidades avanzadas.
+
+La planificación permitirá controlar el alcance,
+gestionar tareas, identificar dependencias
+y evaluar el progreso del proyecto.
+
+## 2. Objetivos de planificación
+
+- Organizar el desarrollo mediante fases.
+- Priorizar las funcionalidades del MVP.
+- Establecer entregables verificables.
+- Gestionar los riesgos del proyecto.
+- Controlar el alcance y los recursos.
+- Mantener un historial de desarrollo.
+- Facilitar la mejora continua.
+- Construir un portafolio profesional.
+
+## 3. Metodología de trabajo
+
+Osakard Finance utilizará un enfoque de
+desarrollo ágil e incremental, incorporando
+prácticas de Scrum y Kanban adaptadas a
+un proyecto individual.
+
+Las actividades se organizarán mediante
+sprints semanales.
+
+Cada sprint contará con:
+
+- Objetivo.
+- Tareas priorizadas.
+- Entregables.
+- Criterios de aceptación.
+- Pruebas correspondientes.
+- Revisión de resultados.
+- Identificación de mejoras.
+
+La metodología podrá adaptarse según la
+complejidad de las actividades y la
+disponibilidad del desarrollador.
+
+## 4. Herramientas de gestión
+
+| Herramienta | Finalidad |
+|---|---|
+| GitHub Repository | Control de versiones. |
+| GitHub Projects | Gestión visual de actividades. |
+| GitHub Issues | Registro de tareas y errores. |
+| GitHub Milestones | Seguimiento de entregables. |
+| GitHub Pull Requests | Revisión e integración de cambios. |
+| GitHub Actions | Automatización de pruebas. |
+| Visual Studio Code | Desarrollo y documentación. |
+| Markdown | Documentación técnica. |
+| Mermaid | Diagramas versionados. |
+
+No será obligatorio contratar herramientas
+de gestión de proyectos de pago.
+
+## 5. Roadmap general
+
+### Fase 1. Investigación y planificación
+
+Objetivo:
+
+Definir el problema, alcance, requerimientos
+y arquitectura del proyecto.
+
+Actividades:
+
+- [x] Identificación del problema.
+- [x] Análisis de competidores.
+- [x] Definición de propuesta de valor.
+- [x] Especificación de requerimientos.
+- [x] Definición del MVP.
+- [x] Diseño de arquitectura tecnológica.
+- [x] Diseño del modelo de datos.
+- [ ] Finalización del roadmap.
+- [ ] Configuración de GitHub Projects.
+
+Entregables:
+
+- Documentación inicial.
+- README profesional.
+- Arquitectura propuesta.
+- Modelo entidad-relación.
+- Plan de implementación.
+
+### Fase 2. Ingeniería de datos
+
+Objetivo:
+
+Construir una base de información bancaria
+centralizada, verificable y estructurada.
+
+Actividades:
+
+- [ ] Configurar el entorno Python.
+- [ ] Crear la estructura del repositorio.
+- [ ] Configurar PostgreSQL y Supabase.
+- [ ] Implementar modelos relacionales.
+- [ ] Configurar SQLAlchemy.
+- [ ] Configurar Alembic.
+- [ ] Crear migraciones iniciales.
+- [ ] Investigar fuentes bancarias.
+- [ ] Definir el formato de recopilación.
+- [ ] Recopilar información de tarjetas.
+- [ ] Implementar procesos de transformación.
+- [ ] Implementar validaciones de datos.
+- [ ] Implementar procesos de carga.
+- [ ] Registrar fuentes y fechas.
+- [ ] Ejecutar pruebas de calidad de datos.
+
+Entregables:
+
+- Base de datos funcional.
+- Catálogo bancario inicial.
+- Pipeline ETL.
+- Reporte de calidad de datos.
+- Scripts de recopilación autorizada.
+
+### Fase 3. Motor de recomendación
+
+Objetivo:
+
+Desarrollar la lógica financiera que permita
+evaluar las tarjetas según el perfil del usuario.
+
+Actividades:
+
+- [ ] Definir el esquema del perfil financiero.
+- [ ] Implementar validación de ingresos y gastos.
+- [ ] Implementar reglas de compatibilidad.
+- [ ] Desarrollar el motor financiero.
+- [ ] Calcular cashback aprovechable.
+- [ ] Evaluar membresías aplicables.
+- [ ] Identificar costos desconocidos.
+- [ ] Establecer criterios de clasificación.
+- [ ] Generar recomendaciones explicables.
+- [ ] Implementar pruebas unitarias.
+
+Entregables:
+
+- Motor financiero.
+- Motor de recomendación.
+- Reglas de clasificación documentadas.
+- Casos de prueba financieros.
+
+### Fase 4. Desarrollo Full Stack
+
+Objetivo:
+
+Construir una aplicación web que permita
+interactuar con la información bancaria
+y los motores financieros.
+
+Actividades del backend:
+
+- [ ] Configurar FastAPI.
+- [ ] Implementar endpoints bancarios.
+- [ ] Implementar endpoints de tarjetas.
+- [ ] Implementar filtros y búsquedas.
+- [ ] Implementar comparaciones.
+- [ ] Implementar recomendaciones.
+- [ ] Implementar simulaciones.
+- [ ] Gestionar errores de la API.
+- [ ] Documentar endpoints con OpenAPI.
+- [ ] Ejecutar pruebas de integración.
+
+Actividades del frontend:
+
+- [ ] Configurar React y Vite.
+- [ ] Configurar Tailwind CSS.
+- [ ] Diseñar la identidad visual.
+- [ ] Implementar página de inicio.
+- [ ] Implementar catálogo.
+- [ ] Implementar detalle de tarjetas.
+- [ ] Implementar comparador.
+- [ ] Implementar cuestionario financiero.
+- [ ] Implementar pantalla de resultados.
+- [ ] Implementar simulador financiero.
+- [ ] Integrar frontend y backend.
+- [ ] Validar diseño responsive.
+
+Entregables:
+
+- API REST funcional.
+- Aplicación web funcional.
+- Documentación de endpoints.
+- Pruebas de integración.
+
+### Fase 5. Cloud Computing y DevOps
+
+Objetivo:
+
+Publicar el MVP mediante infraestructura
+administrada y automatizar los controles
+de calidad del software.
+
+Actividades:
+
+- [ ] Configurar Docker para desarrollo local.
+- [ ] Configurar variables de entorno.
+- [ ] Configurar GitHub Actions.
+- [ ] Automatizar pruebas del backend.
+- [ ] Automatizar pruebas del frontend.
+- [ ] Configurar controles de seguridad.
+- [ ] Configurar base de datos Cloud.
+- [ ] Desplegar backend en Vercel.
+- [ ] Desplegar frontend en Vercel.
+- [ ] Validar conexiones y permisos.
+- [ ] Ejecutar pruebas de despliegue.
+- [ ] Realizar pruebas de usabilidad.
+- [ ] Publicar la versión MVP v0.1.0.
+
+Entregables:
+
+- Aplicación pública.
+- Pipeline CI/CD.
+- Infraestructura documentada.
+- Reporte de pruebas.
+- Release v0.1.0.
+
+### Fase 6. Inteligencia artificial
+
+Objetivo:
+
+Incorporar un asistente financiero capaz
+de explicar información bancaria verificable.
+
+Actividades:
+
+- [ ] Evaluar modelos de lenguaje gratuitos.
+- [ ] Configurar Ollama en entorno local.
+- [ ] Recopilar documentación autorizada.
+- [ ] Procesar documentos financieros.
+- [ ] Evaluar modelos de embeddings.
+- [ ] Implementar recuperación de información.
+- [ ] Diseñar arquitectura RAG.
+- [ ] Implementar Osaka AI.
+- [ ] Incorporar referencias a las fuentes.
+- [ ] Integrar el motor financiero.
+- [ ] Evaluar exactitud de las respuestas.
+- [ ] Implementar controles contra alucinaciones.
+
+Entregables:
+
+- Asistente Osaka AI.
+- Pipeline de documentos.
+- Sistema de recuperación de información.
+- Pruebas de respuestas generadas.
+
+El despliegue público de la inteligencia
+artificial dependerá de la disponibilidad
+de infraestructura gratuita adecuada.
+
+La ejecución local será una alternativa
+válida para el portafolio profesional.
+
+### Fase 7. Cloud Analytics
+
+Objetivo:
+
+Ampliar el proyecto mediante automatización,
+arquitectura Cloud y análisis de datos.
+
+Actividades Cloud:
+
+- [ ] Evaluar disponibilidad de LocalStack.
+- [ ] Configurar laboratorio AWS simulado.
+- [ ] Implementar almacenamiento de objetos.
+- [ ] Implementar procesamiento por eventos.
+- [ ] Evaluar integración con colas.
+- [ ] Automatizar procesos ETL.
+- [ ] Documentar arquitectura AWS.
+
+Actividades Analytics:
+
+- [ ] Definir indicadores financieros.
+- [ ] Crear vistas analíticas.
+- [ ] Preparar datos históricos.
+- [ ] Diseñar modelo dimensional.
+- [ ] Crear dashboard en Power BI.
+- [ ] Analizar tasas y membresías.
+- [ ] Analizar calidad de datos.
+- [ ] Documentar resultados.
+
+Entregables:
+
+- Laboratorio Cloud.
+- Pipeline de datos ampliado.
+- Modelo analítico.
+- Dashboard Power BI.
+- Documentación de arquitectura.
+
+### Fase 8. Portafolio profesional
+
+Objetivo:
+
+Presentar Osakard Finance como evidencia
+de competencias profesionales en ingeniería
+de software, datos y Cloud Computing.
+
+Actividades:
+
+- [ ] Actualizar el README principal.
+- [ ] Incorporar diagramas definitivos.
+- [ ] Documentar instalación local.
+- [ ] Documentar arquitectura implementada.
+- [ ] Incorporar capturas de la aplicación.
+- [ ] Incorporar resultados de pruebas.
+- [ ] Preparar una demostración en video.
+- [ ] Documentar decisiones técnicas.
+- [ ] Documentar limitaciones del proyecto.
+- [ ] Publicar una versión estable.
+- [ ] Incorporar el proyecto al CV.
+- [ ] Incorporar el proyecto al portafolio.
+- [ ] Preparar una presentación técnica.
+
+Entregables:
+
+- Repositorio profesional.
+- Aplicación demostrable.
+- Video de presentación.
+- Documentación técnica.
+- Caso de estudio para entrevistas.
+
+## 6. Planificación de sprints
+
+La planificación propuesta comprende
+16 semanas posteriores a la fase inicial.
+
+| Sprint | Objetivo | Entregable principal |
+|---|---|---|
+| S01 | Configuración del entorno | Estructura base y herramientas. |
+| S02 | Implementación de PostgreSQL | Esquema relacional y migraciones. |
+| S03 | Recopilación bancaria | Primer conjunto de datos reales. |
+| S04 | Desarrollo ETL | Catálogo procesado y validado. |
+| S05 | Motor financiero | Cálculos de costos y cashback. |
+| S06 | Motor de recomendación | Clasificación y API inicial. |
+| S07 | Desarrollo backend | API REST e integración inicial. |
+| S08 | Desarrollo frontend | Catálogo y comparador. |
+| S09 | Integración Full Stack | Cuestionario y simulador. |
+| S10 | Testing y CI/CD | Pruebas y automatización. |
+| S11 | Despliegue del MVP | Release v0.1.0. |
+| S12 | Preparación de Osaka AI | Documentos y recuperación. |
+| S13 | Implementación RAG | Asistente financiero experimental. |
+| S14 | Laboratorio Cloud | Servicios AWS simulados. |
+| S15 | Automatización y Analytics | Pipeline ampliado y modelo analítico. |
+| S16 | Power BI y portafolio | Dashboard y demostración profesional. |
+
+La planificación representa una estimación
+preliminar y podrá ampliarse según los
+resultados de cada sprint.
+
+Las funcionalidades avanzadas no deberán
+retrasar la publicación del MVP.
+
+## 7. Cronograma
+
+```mermaid
+gantt
+    title Osakard Finance - Cronograma referencial
+    dateFormat YYYY-MM-DD
+    axisFormat %d/%m
+
+    section Ingenieria de datos
+    Configuracion del entorno :a1, 2026-12-01, 7d
+    Base de datos PostgreSQL :a2, after a1, 7d
+    Recopilacion bancaria :a3, after a2, 7d
+    Pipeline ETL :a4, after a3, 7d
+
+    section Motor financiero
+    Calculos financieros :b1, after a4, 7d
+    Motor de recomendacion :b2, after b1, 7d
+
+    section Full Stack
+    Backend FastAPI :c1, after b2, 7d
+    Frontend React :c2, after c1, 7d
+    Integracion Full Stack :c3, after c2, 7d
+
+    section Cloud y DevOps
+    Testing y CI/CD :d1, after c3, 7d
+    Despliegue MVP :d2, after d1, 7d
+    Release MVP :milestone, m1, after d2, 0d
+
+    section Inteligencia artificial
+    Preparacion de datos RAG :e1, after d2, 7d
+    Osaka AI :e2, after e1, 7d
+
+    section Cloud Analytics
+    Laboratorio AWS :f1, after e2, 7d
+    Automatizacion y Analytics :f2, after f1, 7d
+
+    section Portafolio
+    Power BI y documentacion :g1, after f2, 7d
+    Cierre del ciclo inicial :milestone, m2, after g1, 0d
+```
+
+Las fechas son referenciales y no representan
+compromisos contractuales.
+
+## 8. Hitos del proyecto
+
+| ID | Hito | Criterio de cumplimiento |
+|---|---|---|
+| H01 | Planificación completada | Documentación inicial terminada. |
+| H02 | Base de datos funcional | Tablas y migraciones verificadas. |
+| H03 | Catálogo bancario | Datos reales recopilados y validados. |
+| H04 | ETL funcional | Procesamiento y carga reproducibles. |
+| H05 | Motor financiero | Casos de prueba aprobados. |
+| H06 | Motor de recomendación | Clasificación explicable. |
+| H07 | API REST | Endpoints documentados y probados. |
+| H08 | Aplicación web | Interfaz integrada con el backend. |
+| H09 | MVP publicado | Aplicación pública accesible. |
+| H10 | Osaka AI | Asistente experimental verificable. |
+| H11 | Laboratorio Cloud | Servicios simulados funcionales. |
+| H12 | Dashboard analítico | Indicadores y visualizaciones. |
+| H13 | Portafolio profesional | Documentación y demostración final. |
+
+## 9. Dependencias principales
+
+```mermaid
+flowchart TD
+    A["Planificacion"] --> B["Base de datos"]
+    B --> C["Recopilacion bancaria"]
+    C --> D["Pipeline ETL"]
+    D --> E["Motor financiero"]
+    E --> F["Motor de recomendacion"]
+    F --> G["API REST"]
+    G --> H["Frontend"]
+    H --> I["Pruebas e integracion"]
+    I --> J["CI/CD"]
+    J --> K["MVP publicado"]
+
+    K --> L["Osaka AI"]
+    K --> M["Laboratorio AWS"]
+    D --> N["Power BI"]
+
+    L --> O["Portafolio profesional"]
+    M --> O
+    N --> O
+    K --> O
+```
+
+La publicación del MVP dependerá de la
+disponibilidad de información bancaria
+validada y de la correcta integración
+de sus componentes.
+
+## 10. Gestión del Product Backlog
+
+El Product Backlog estará compuesto por
+las funcionalidades, mejoras, errores
+y actividades pendientes del proyecto.
+
+Cada tarea deberá contar con:
+
+- Identificador.
+- Título.
+- Descripción.
+- Prioridad.
+- Fase.
+- Estimación.
+- Criterios de aceptación.
+- Estado.
+- Requerimiento asociado, cuando corresponda.
+
+Las tareas se registrarán mediante
+GitHub Issues y GitHub Projects.
+
+## 11. Tablero Kanban
+
+| Estado | Descripción |
+|---|---|
+| Backlog | Actividades identificadas. |
+| Ready | Actividades listas para iniciar. |
+| In Progress | Actividades en desarrollo. |
+| In Review | Actividades en revisión. |
+| Testing | Actividades en validación. |
+| Done | Actividades completadas. |
+
+Se procurará limitar a dos las actividades
+simultáneas en estado In Progress.
+
+El objetivo es evitar la dispersión y
+facilitar la finalización de entregables.
+
+## 12. Etiquetas de GitHub
+
+| Label | Finalidad |
+|---|---|
+| documentation | Documentación. |
+| enhancement | Nuevas funcionalidades. |
+| bug | Corrección de errores. |
+| data-engineering | Procesamiento de datos. |
+| database | Base de datos. |
+| backend | Desarrollo backend. |
+| frontend | Desarrollo frontend. |
+| cloud | Infraestructura Cloud. |
+| devops | Automatización y CI/CD. |
+| artificial-intelligence | Inteligencia artificial. |
+| analytics | Análisis de datos. |
+| testing | Pruebas de software. |
+| security | Seguridad. |
+| priority-high | Prioridad alta. |
+| priority-medium | Prioridad media. |
+| priority-low | Prioridad baja. |
+| mvp | Actividades del MVP. |
+
+## 13. Plantilla para GitHub Issues
+
+### Título
+
+Descripción breve de la actividad.
+
+### Descripción
+
+Explicación del problema o funcionalidad
+que deberá desarrollarse.
+
+### Requerimientos asociados
+
+Identificadores de los requerimientos
+relacionados con la actividad.
+
+### Tareas
+
+- [ ] Implementar la funcionalidad.
+- [ ] Ejecutar las pruebas.
+- [ ] Actualizar la documentación.
+
+### Criterios de aceptación
+
+Condiciones verificables que deberá
+cumplir la actividad.
+
+### Prioridad
+
+Alta, media o baja.
+
+### Definition of Done
+
+- [ ] Código implementado.
+- [ ] Pruebas aprobadas.
+- [ ] Documentación actualizada.
+- [ ] Cambios versionados.
+
+## 14. Estrategia de ramas
+
+| Rama | Finalidad |
+|---|---|
+| main | Versión estable. |
+| develop | Integración de funcionalidades. |
+| feature/* | Desarrollo de funcionalidades. |
+| fix/* | Corrección de errores. |
+| docs/* | Cambios de documentación. |
+
+Ejemplos:
+
+- feature/database-setup
+- feature/banking-etl
+- feature/financial-engine
+- feature/recommendation-engine
+- feature/card-catalog
+- feature/osaka-ai
+- fix/cashback-calculation
+- docs/update-architecture
+
+Los cambios de implementación deberán
+integrarse mediante Pull Requests.
+
+La estrategia podrá simplificarse si
+resulta innecesaria para el tamaño
+del equipo de desarrollo.
+
+## 15. Convención de commits
+
+Se utilizará Conventional Commits.
+
+Formato:
+
+    tipo: descripcion del cambio
+
+Tipos principales:
+
+| Tipo | Finalidad |
+|---|---|
+| feat | Nueva funcionalidad. |
+| fix | Corrección de errores. |
+| docs | Documentación. |
+| test | Pruebas. |
+| refactor | Mejora interna del código. |
+| chore | Mantenimiento. |
+| ci | Integración continua. |
+| build | Configuración de construcción. |
+
+Ejemplos:
+
+    feat: implement banking catalog
+    feat: add PostgreSQL models
+    fix: correct annual cashback calculation
+    docs: update database schema
+    test: validate financial calculations
+    ci: configure backend tests
+
+No será obligatorio utilizar inglés en
+todos los commits, pero se mantendrá
+una convención consistente.
+
+## 16. Estrategia de versionamiento
+
+Se utilizará versionamiento semántico
+como referencia para las publicaciones.
+
+Formato:
+
+    MAJOR.MINOR.PATCH
+
+Roadmap de versiones:
+
+| Versión | Alcance |
+|---|---|
+| v0.1.0 | MVP funcional. |
+| v0.2.0 | Motor financiero ampliado y automatización. |
+| v0.3.0 | Osaka AI. |
+| v0.4.0 | Usuarios y optimización financiera. |
+| v0.5.0 | Analytics y alertas. |
+| v1.0.0 | Primera versión estable. |
+
+El orden y contenido de las versiones
+podrán modificarse según la validación
+del producto.
+
+Los laboratorios técnicos y prototipos
+experimentales no implicarán necesariamente
+una nueva versión pública del producto.
+
+## 17. Indicadores de seguimiento
+
+| Indicador | Medición |
+|---|---|
+| Avance del backlog | Tareas completadas / tareas planificadas. |
+| Cumplimiento del sprint | Tareas completadas / tareas comprometidas. |
+| Defectos abiertos | Cantidad de errores pendientes. |
+| Pruebas exitosas | Pruebas aprobadas / pruebas ejecutadas. |
+| Calidad de datos | Registros válidos / registros procesados. |
+| Trazabilidad | Productos con fuente / productos publicados. |
+| Cobertura bancaria | Entidades registradas. |
+| Cobertura de productos | Tarjetas registradas. |
+| Costo de infraestructura | Gasto mensual real. |
+
+El porcentaje de tareas completadas
+no se interpretará automáticamente
+como avance exacto del producto.
+
+También deberán evaluarse la complejidad,
+la calidad y los entregables funcionales.
+
+## 18. Gestión de riesgos
+
+| ID | Riesgo | Probabilidad | Impacto | Respuesta |
+|---|---|---|---|---|
+| R01 | Datos bancarios incompletos | Alta | Alto | Recopilación y validación manual. |
+| R02 | Restricciones de extracción | Alta | Alto | Utilizar fuentes autorizadas. |
+| R03 | Cambios en servicios gratuitos | Media | Alto | Mantener alternativas locales. |
+| R04 | Errores financieros | Media | Alto | Pruebas automatizadas. |
+| R05 | Exceso de funcionalidades | Alta | Alto | Controlar el alcance del MVP. |
+| R06 | Exposición de credenciales | Media | Alto | Gestionar secretos y permisos. |
+| R07 | Respuestas incorrectas de IA | Media | Alto | RAG, referencias y evaluación. |
+| R08 | Retrasos en el desarrollo | Media | Medio | Repriorizar el backlog. |
+| R09 | Baja disponibilidad del desarrollador | Media | Medio | Ajustar los sprints. |
+| R10 | Incompatibilidad tecnológica | Media | Medio | Realizar pruebas tempranas. |
+
+La probabilidad y el impacto corresponden
+a valoraciones cualitativas iniciales.
+
+## 19. Presupuesto del proyecto
+
+| Recurso | Presupuesto objetivo |
+|---|---|
+| GitHub | S/ 0 |
+| Visual Studio Code | S/ 0 |
+| Python | S/ 0 |
+| React | S/ 0 |
+| FastAPI | S/ 0 |
+| PostgreSQL | S/ 0 |
+| Supabase Free | S/ 0 |
+| Vercel Hobby | S/ 0 |
+| GitHub Actions | S/ 0 |
+| Power BI Desktop | S/ 0 |
+| Ollama en entorno local | S/ 0 |
+| LocalStack, si aplica plan gratuito | S/ 0 |
+
+Presupuesto objetivo de infraestructura:
+
+    S/ 0 mensuales
+
+La viabilidad económica dependerá de los
+límites y condiciones vigentes de los
+servicios seleccionados.
+
+El presupuesto no incluye electricidad,
+conectividad a Internet, equipamiento
+ni tiempo de desarrollo.
+
+## 20. Criterios de cierre del MVP
+
+El MVP se considerará terminado cuando:
+
+- [ ] El catálogo bancario esté disponible.
+- [ ] Los datos publicados sean verificables.
+- [ ] El comparador funcione correctamente.
+- [ ] El motor de recomendación esté probado.
+- [ ] El simulador financiero sea funcional.
+- [ ] La API esté documentada.
+- [ ] El frontend sea responsive.
+- [ ] Las pruebas críticas estén aprobadas.
+- [ ] Las credenciales estén protegidas.
+- [ ] El repositorio esté actualizado.
+- [ ] La aplicación sea accesible públicamente.
+- [ ] Las limitaciones estén documentadas.
+
+## 21. Criterios de éxito profesional
+
+El proyecto deberá demostrar competencias en:
+
+### Ingeniería de software
+
+- Arquitectura modular.
+- Desarrollo backend.
+- Desarrollo frontend.
+- Diseño de API REST.
+- Pruebas de software.
+
+### Ingeniería de datos
+
+- Extracción de información.
+- Transformación de datos.
+- Calidad de datos.
+- Modelado relacional.
+- Automatización de pipelines.
+
+### Cloud Computing
+
+- Servicios administrados.
+- Arquitectura serverless.
+- Despliegue de aplicaciones.
+- Seguridad Cloud.
+- Arquitectura orientada a eventos.
+
+### DevOps
+
+- Git y GitHub.
+- Integración continua.
+- Despliegue continuo.
+- Contenedores.
+- Gestión de secretos.
+
+### Inteligencia artificial
+
+- Modelos de lenguaje.
+- Recuperación de información.
+- Arquitectura RAG.
+- Evaluación de respuestas.
+- Integración con reglas financieras.
+
+### Analytics
+
+- Indicadores de negocio.
+- Análisis histórico.
+- Modelado dimensional.
+- Visualización de datos.
+- Power BI.
+
+## 22. Control de versiones
+
+| Versión | Fecha | Descripción |
+|---|---|---|
+| 1.0 | 30/11/2026 | Roadmap y planificación inicial. |
+
+## 23. Conclusión
+
+Osakard Finance será desarrollado mediante
+un enfoque incremental, priorizando la
+entrega de funcionalidades verificables
+y la calidad de la información.
+
+El roadmap permitirá evolucionar desde
+una plataforma de comparación bancaria
+hasta una solución financiera inteligente
+que integre ingeniería de datos, Cloud
+Computing, automatización, inteligencia
+artificial y Business Intelligence.
+
+La planificación será revisada conforme
+avance el desarrollo y se validen las
+necesidades del usuario.
+
+---
+
+Osakard Finance | Project Documentation
