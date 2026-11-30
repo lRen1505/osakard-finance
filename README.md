@@ -61,18 +61,35 @@ Ayudar a los usuarios a identificar los productos financieros que mejor se adapt
 
 ## 🗺️ Roadmap
 
-- [ ] Fase 1 - Investigación y planificación.
+
+- [x] Fase 1 - Documentación e investigación.
 - [ ] Fase 2 - Ingeniería de datos.
 - [ ] Fase 3 - Motor de recomendación.
 - [ ] Fase 4 - Desarrollo Full Stack.
-- [ ] Fase 5 - Inteligencia artificial.
-- [ ] Fase 6 - Cloud Computing y DevOps.
-- [ ] Fase 7 - Business Intelligence.
-- [ ] Fase 8 - Documentación y portafolio.
+- [ ] Fase 5 - Cloud Computing y DevOps.
+- [ ] Fase 6 - Inteligencia artificial.
+- [ ] Fase 7 - Cloud Analytics.
+- [ ] Fase 8 - Portafolio profesional.
 
-## 📂 Documentación
+**Próxima fase:** Ingeniería de datos.
 
-La documentación técnica, los requerimientos y las decisiones de arquitectura estarán disponibles en la carpeta `docs/`.
+**Primera versión objetivo:** MVP v0.1.0.
+
+
+## 📂 Documentación del proyecto
+
+### Fase 1 - Investigación y planificación
+
+| N.º | Documento | Estado |
+|---|---|---|
+| 01 | [Identificación del problema](docs/01-problematica.md) | ✅ Completado |
+| 02 | [Análisis de competidores](docs/02-analisis-competidores.md) | ✅ Completado |
+| 03 | [Propuesta de valor](docs/03-propuesta-de-valor.md) | ✅ Completado |
+| 04 | [Requerimientos del sistema](docs/04-requerimientos.md) | ✅ Completado |
+| 05 | [Alcance del MVP](docs/05-alcance-mvp.md) | ✅ Completado |
+| 06 | [Arquitectura tecnológica](docs/06-arquitectura.md) | ✅ Completado |
+| 07 | [Modelo de datos](docs/07-modelo-de-datos.md) | ✅ Completado |
+| 08 | [Roadmap y planificación](docs/08-roadmap.md) | ✅ Completado |
 
 ## 🐾 Nuestra identidad
 
