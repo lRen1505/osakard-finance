@@ -39,6 +39,7 @@ BANKS = [
 ]
 
 
+
 def seed_banks():
 
     with SessionLocal() as db:
@@ -49,14 +50,14 @@ def seed_banks():
 
             statement = statement.on_conflict_do_nothing(
                 index_elements=["slug"]
-            )
+            ).returning(Bank.bank_id)
 
-            result = db.execute(statement)
+            inserted_ids = db.scalars(statement).all()
 
             db.commit()
 
             print("Bank seeding completed successfully.")
-            print(f"New banks inserted: {result.rowcount}")
+            print(f"New banks inserted: {len(inserted_ids)}")
 
         except Exception:
 
