@@ -96,7 +96,7 @@ Actividades:
 - [x] Definición del MVP.
 - [x] Diseño de arquitectura tecnológica.
 - [x] Diseño del modelo de datos.
-- [ ] Finalización del roadmap.
+- [x] Finalización del roadmap.
 - [ ] Configuración de GitHub Projects.
 
 Entregables:
@@ -116,13 +116,13 @@ centralizada, verificable y estructurada.
 
 Actividades:
 
-- [ ] Configurar el entorno Python.
-- [ ] Crear la estructura del repositorio.
-- [ ] Configurar PostgreSQL y Supabase.
+- [x] Configurar el entorno Python.
+- [x] Crear la estructura del repositorio.
+- [x] Configurar PostgreSQL y Supabase.
 - [ ] Implementar modelos relacionales.
-- [ ] Configurar SQLAlchemy.
-- [ ] Configurar Alembic.
-- [ ] Crear migraciones iniciales.
+- [x] Configurar SQLAlchemy.
+- [x] Configurar Alembic.
+- [x] Crear migraciones iniciales.
 - [ ] Investigar fuentes bancarias.
 - [ ] Definir el formato de recopilación.
 - [ ] Recopilar información de tarjetas.
@@ -177,8 +177,8 @@ y los motores financieros.
 
 Actividades del backend:
 
-- [ ] Configurar FastAPI.
-- [ ] Implementar endpoints bancarios.
+- [x] Configurar FastAPI.
+- [x] Implementar endpoints bancarios.
 - [ ] Implementar endpoints de tarjetas.
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
@@ -187,6 +187,8 @@ Actividades del backend:
 - [ ] Gestionar errores de la API.
 - [ ] Documentar endpoints con OpenAPI.
 - [ ] Ejecutar pruebas de integración.
+
+El desarrollador reportó pruebas manuales en Swagger para las consultas de bancos. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
 
 Actividades del frontend:
 
@@ -221,7 +223,7 @@ de calidad del software.
 Actividades:
 
 - [ ] Configurar Docker para desarrollo local.
-- [ ] Configurar variables de entorno.
+- [x] Configurar variables de entorno.
 - [ ] Configurar GitHub Actions.
 - [ ] Automatizar pruebas del backend.
 - [ ] Automatizar pruebas del frontend.
