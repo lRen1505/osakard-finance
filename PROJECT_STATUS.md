@@ -2,7 +2,13 @@
 
 Revisión local del 2 de diciembre de 2026. El catálogo de bancos tiene una implementación de lectura integrada en `develop`. El catálogo de tarjetas cuenta con diseño de datos y está pendiente de implementación.
 
-## Base comprobada
+## Metodología aprobada el 11 de diciembre de 2026
+
+El desarrollador escribirá el código de aplicación y ejecutará los comandos importantes. El asistente revisará los cambios, explicará los errores, propondrá pruebas y mantendrá al día los documentos afectados al cerrar cada etapa. Las reglas completas se recogen en [AGENTS.md](AGENTS.md).
+
+Al iniciar esta revisión, Git mostraba un árbol de trabajo limpio en `feature/credit-card-model`. La implementación de `CreditCard` queda pendiente de las siguientes instrucciones del desarrollador.
+
+## Base comprobada en la revisión del 2 de diciembre
 
 | Área | Evidencia local |
 |---|---|
