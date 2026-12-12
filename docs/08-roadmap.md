@@ -183,6 +183,8 @@ Actividades del backend:
 - [x] Configurar FastAPI.
 - [x] Implementar endpoints bancarios.
 - [ ] Implementar endpoints de tarjetas.
+  - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
+  - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
 - [ ] Implementar recomendaciones.
