@@ -120,6 +120,9 @@ Actividades:
 - [x] Crear la estructura del repositorio.
 - [x] Configurar PostgreSQL y Supabase.
 - [ ] Implementar modelos relacionales.
+  - [x] Relacionar `Bank` y `CreditCard` en ambos sentidos y garantizar la unicidad de `(bank_id, slug)`.
+  - [x] Centralizar el registro de modelos en Alembic y crear la migración de `credit_cards`.
+  - [x] Ejecutar pruebas manuales de integridad en Supabase y comprobar la ausencia de registros de prueba (verificación del desarrollador).
 - [x] Configurar SQLAlchemy.
 - [x] Configurar Alembic.
 - [x] Crear migraciones iniciales.
@@ -188,7 +191,7 @@ Actividades del backend:
 - [ ] Documentar endpoints con OpenAPI.
 - [ ] Ejecutar pruebas de integración.
 
-El desarrollador reportó pruebas manuales en Swagger para las consultas de bancos. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
+El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
 
 Actividades del frontend:
 
@@ -228,6 +231,9 @@ Actividades:
 - [ ] Automatizar pruebas del backend.
 - [ ] Automatizar pruebas del frontend.
 - [ ] Configurar controles de seguridad.
+  - [x] Incorporar RLS y revocaciones de privilegios sobre tablas y secuencias en las migraciones del catálogo.
+  - [x] Validar manualmente RLS y privilegios de acceso en Supabase (verificación del desarrollador).
+  - [ ] Completar la separación de roles de mínimo privilegio.
 - [ ] Configurar base de datos Cloud.
 - [ ] Desplegar backend en Vercel.
 - [ ] Desplegar frontend en Vercel.

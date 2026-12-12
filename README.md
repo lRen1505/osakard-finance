@@ -61,6 +61,8 @@ Ayudar a los usuarios a identificar los productos financieros que mejor se adapt
 
 ## 🗺️ Roadmap
 
+La API permite consultar bancos. El modelo de tarjetas y sus migraciones ya están implementados. Los endpoints de tarjetas siguen pendientes. Consulta el [estado del proyecto](PROJECT_STATUS.md) para conocer las verificaciones realizadas.
+
 
 - [x] Fase 1 - Documentación e investigación.
 - [ ] Fase 2 - Ingeniería de datos.

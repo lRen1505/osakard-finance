@@ -16,13 +16,23 @@ El desarrollador escribe el código de aplicación y ejecuta los comandos import
 - Usar `docs/` como fuente de verdad del diseño. Consultar los requerimientos, el alcance del MVP, la arquitectura, el modelo de datos y el roadmap según la tarea. Contrastar el diseño con el código e informar las diferencias.
 - Trabajar por etapas. Al cerrar cada etapa, explicar en español qué cambió, por qué y cómo se verificó. Distinguir las pruebas ejecutadas de las pendientes y esperar aprobación para iniciar la siguiente etapa.
 - Mantener en inglés los nombres de archivos de código, variables y clases. Preferir cambios pequeños que el desarrollador pueda revisar y reproducir.
-- Reservar `main` para versiones estables, `develop` para integración y `feature/*` para módulos independientes. Crear ramas o hacer commit, push, pull o merge requiere autorización explícita. Seguir las convenciones de Git de `docs/08-roadmap.md`.
+- Reservar `main` para versiones estables, `develop` para integración y `feature/*` para módulos independientes. Crear ramas, hacer pull o merge y modificar `main` requieren autorización explícita.
+
+## Publicación de bloques aprobados
+
+Al finalizar cada bloque aprobado, el asistente se encarga del commit y del push a GitHub. La aprobación del bloque autoriza estas dos operaciones en la rama correspondiente, con la excepción de `main`.
+
+1. Revisar la rama y los archivos pendientes con `git status`, incluidos los nuevos. Comprobar que cada cambio pertenezca a la etapa aprobada.
+2. Seleccionar archivos explícitamente y revisar lo preparado. Excluir credenciales, archivos `.env`, archivos innecesarios y cambios ajenos.
+3. Separar los commits por responsabilidad y usar Conventional Commits según `docs/08-roadmap.md`.
+4. Después de cada commit, hacer push a la rama correspondiente y comprobar que el identificador local coincida con el de la rama en GitHub antes de publicar el siguiente bloque.
+5. Informar el identificador, el mensaje y los archivos de cada commit, la sincronización y el estado final de Git.
 
 ## Documentación y cierre de etapa
 
 - Al terminar una funcionalidad o etapa, revisar los cambios y señalar posibles errores. Actualizar por iniciativa propia los documentos afectados entre `README.md`, `PROJECT_STATUS.md`, los documentos 01 a 08 de `docs/` y los futuros manuales y documentos técnicos. Editar `AGENTS.md` únicamente cuando el desarrollador autorice cambiar las reglas.
 - Documentar avances respaldados por el código, las pruebas realizadas o las decisiones aprobadas. Marcar una actividad como completada solo tras verificarla. Los cambios de alcance, objetivos, arquitectura o decisiones técnicas requieren autorización.
-- Al cerrar la etapa, actualizar el estado del proyecto y el roadmap cuando corresponda, sugerir un mensaje de commit e indicar las actividades pendientes.
+- Al cerrar la etapa, actualizar el estado del proyecto y el roadmap cuando corresponda, publicar los bloques aprobados e indicar las actividades pendientes.
 
 ## Arquitectura y datos
 

@@ -797,6 +797,12 @@ La API pública de Supabase no deberá exponer
 tablas internas sin una configuración
 de permisos y seguridad apropiada.
 
+### Controles implementados en las migraciones
+
+La revisión `54a50b01ad55` crea `credit_cards` y habilita RLS. La revisión `4cc94c6387c0` habilita RLS en `banks` y `alembic_version`. Ambas revocan los privilegios de tabla de `PUBLIC`, `anon` y `authenticated` sobre sus respectivas tablas. La tercera revisión también revoca los privilegios de esos destinatarios sobre `banks_bank_id_seq` y `credit_cards_card_id_seq`.
+
+El `downgrade()` de la tercera revisión conserva deliberadamente las restricciones. Retroceder el identificador de Alembic deja vigentes esos controles. Restaurar permisos requiere una revisión manual. La configuración definitiva de los roles propuestos sigue pendiente.
+
 ## 15. Privacidad de datos
 
 Durante el MVP no se almacenará:
