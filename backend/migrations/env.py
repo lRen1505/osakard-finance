@@ -4,7 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 
 from backend.app.db.database import Base, engine
-from backend.app.models.bank import Bank
+import backend.app.models
 
 
 config = context.config
