@@ -60,3 +60,16 @@ def test_invalid_bank_id(client, value):
     error, = response.json()["detail"]
     assert error["loc"] == ["path", "bank_id"]
     assert error["type"] == ("int_parsing" if value == "ABC" else "greater_than")
+
+
+def test_order_banks_with_equal_names_by_id(client, db_session):
+    db_session.add_all([
+        Bank(bank_id=i, name="Twin", slug=f"twin-{i}", is_active=True)
+        for i in (2, 1)
+    ])
+    db_session.flush()
+
+    response = client.get(URL)
+
+    assert response.status_code == 200
+    assert [bank["bank_id"] for bank in response.json()] == [1, 2]
