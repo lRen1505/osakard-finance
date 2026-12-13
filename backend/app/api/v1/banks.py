@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
 from backend.app.db.database import get_db
@@ -22,7 +22,10 @@ def get_banks(db: Session = Depends(get_db)):
 
 
 @router.get("/{bank_id}", response_model=BankResponse)
-def get_bank(bank_id: int, db: Session = Depends(get_db)):
+def get_bank(
+    bank_id: int = Path(..., gt=0, description="Unique identifier of the bank"),
+    db: Session = Depends(get_db),
+):
 
     service = BankService(db)
 
