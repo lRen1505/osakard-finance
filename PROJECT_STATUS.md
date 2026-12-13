@@ -82,14 +82,24 @@ El asistente comprobó mediante los metadatos de `.venv` que las versiones de [r
 
 El desarrollador escribe el código y ejecuta las operaciones de base de datos. El asistente revisa, explica y documenta los avances. Al aprobarse cada bloque, el asistente prepara el commit por responsabilidad, hace push y verifica la sincronización con GitHub según [AGENTS.md](AGENTS.md).
 
-## Configuración inicial de pytest
+## Infraestructura de pytest
 
-El [pytest.ini](pytest.ini) de la raíz define el descubrimiento en `backend/tests`, añade la raíz a la ruta de importación y registra los marcadores `unit` e `integration` con validación estricta. El asistente revisó la sintaxis INI, los patrones y las opciones de pytest 9.2.0 de forma estática. La colección y la ejecución siguen pendientes.
+El [pytest.ini](pytest.ini) de la raíz define el descubrimiento en `backend/tests`, añade la raíz a la ruta de importación y registra los marcadores `unit` e `integration` con validación estricta. Ejecutar desde la raíz en un proceso nuevo. La opción `--ignore` excluye `backend/test_connection.py` de la búsqueda recursiva. Invocar ese archivo directamente queda fuera del aislamiento de la suite.
 
-Para la ejecución local y la futura integración con GitHub Actions, usar la raíz del repositorio como directorio de trabajo. Desde allí, `--ignore=backend/test_connection.py` excluye el diagnóstico de conexión de la búsqueda recursiva. Mientras falte `backend/tests`, pytest puede ampliar la búsqueda al directorio de ejecución. La exclusión no impide importar el módulo directamente.
+Antes de la colección, [conftest.py](backend/tests/conftest.py) detecta la importación anticipada del módulo de base de datos, establece variables ficticias, desactiva `load_dotenv` y bloquea psycopg y conexiones externas mediante sockets de Python. Admite conexiones de bucle local para el funcionamiento de Windows. La importación protegida vincula la aplicación a SQLite en memoria.
+
+| Fixture | Alcance | Responsabilidad |
+|---|---|---|
+| `test_engine` | Sesión | Crea las tablas de bancos y tarjetas con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
+| `db_session` | Función | Abre una transacción externa con puntos de guardado, cierra la sesión y revierte los datos incluso si la sesión hizo commit. |
+| `client` | Función | Sustituye `get_db` por la sesión de prueba, cierra TestClient y restaura los overrides previos. |
+
+Usar solicitudes secuenciales y preparar datos con identificadores explícitos. SQLite no reproduce la generación de BIGINT IDENTITY, las secuencias, RLS ni los permisos de PostgreSQL. La creación de tablas mediante metadatos tampoco verifica las migraciones de Alembic.
+
+El asistente ejecutó seis comprobaciones temporales con pytest 9.2.0 y advertencias tratadas como errores. Pasaron los bloqueos, la creación de tablas, las consultas HTTP con datos ficticios y salud (200), la limpieza entre casos, el rechazo de una clave foránea inválida y la recuperación posterior. Se verificaron la restauración del entorno y los overrides, la liberación del motor y la detección de importaciones anticipadas. La colección desde la raíz y la búsqueda ampliada a `backend` excluyeron el diagnóstico de conexión. `pip check` pasó. Se eliminó el archivo temporal.
 
 ## Pendientes
 
-El siguiente paso es preparar el aislamiento en `backend/tests/conftest.py` antes de importar la aplicación. Quedan pendientes las fixtures de SQLite, las pruebas unitarias y de integración persistentes, la comprobación del descubrimiento, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
+El siguiente paso propuesto es la primera prueba persistente de salud. Quedan pendientes las suites unitarias y de integración, las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
