@@ -227,7 +227,9 @@ Actividades del backend:
 
   - [x] Convertir requirements a UTF-8 sin BOM conservando las 38 versiones.
 
-Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 58 pruebas: 9 unitarias y 49 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
+  - [x] Verificar unicidad por banco, integridad referencial y rollback en SQLite.
+
+La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 61 pruebas: 9 unitarias y 52 de integración, incluidas 10 de seguridad y aislamiento. Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento, CI en Linux y la medición de cobertura.
 
 Actividades del frontend:
 

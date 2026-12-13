@@ -128,7 +128,7 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 
 ## Revisión previa al Pull Request
 
-**H-01.** Ambos detalles y el filtro de tarjetas aceptan enteros de 1 a 9223372036854775807. El máximo pasa la validación y el siguiente entero produce 422. El asistente comprobó OpenAPI y las 51 pruebas con advertencias como errores. El diff acumulado aún contiene espacios previos en la revisión 4cc94c6387c0.
+**H-01.** Ambos detalles y el filtro de tarjetas aceptan enteros de 1 a 9223372036854775807. El máximo pasa la validación y el siguiente entero produce 422. El asistente comprobó OpenAPI y las 51 pruebas con advertencias como errores. En ese bloque el diff acumulado aún contenía espacios previos en la revisión 4cc94c6387c0.
 
 **M-04, B-01 a B-03.** Banks desempata por `bank_id` y devuelve `list[Bank]` o `Bank | None` en ambas capas. Pasaron 52 pruebas, incluido el empate. Se alinearon los parámetros y se retiraron cuatro espacios de la línea 38 de la migración, sin cambiar SQL. El diff acumulado quedó limpio.
 
@@ -138,8 +138,12 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 
 **M-06.** El asistente comparó el contenido decodificado de requirements con la versión UTF-16 y comprobó con pip las 38 versiones instaladas. Pasaron las 58 pruebas y `pip check`. Queda pendiente instalar desde cero en Linux con Python 3.11 en GitHub Actions. Los prerrequisitos de M-02 se detallan en README.
 
+**M-07 (SQLite).** Se rechazan slugs repetidos dentro del banco y la reasignación a un banco inexistente. Dos bancos pueden compartir slug de tarjeta. La primera comprobación de limpieza abrió una transacción antes del rollback. Al separar las fixtures se verificaron ambas tablas vacías antes y después de cada caso. El asistente confirmó 9 pruebas unitarias y 52 de integración (61 en total) con `-W error`, `pip check` y ambos controles de espacios. SQLite no certifica el comportamiento de PostgreSQL.
+
 ## Pendientes
 
-Quedan pendientes las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
+Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
+
+Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05), GitHub Actions y la medición de cobertura. La creación del PR y el merge requieren aprobación.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
