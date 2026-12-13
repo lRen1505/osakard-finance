@@ -211,13 +211,13 @@ Actividades del backend:
   - [x] Verificar HTTP 200 y el JSON exacto de salud con dos pruebas persistentes de TestClient (2/31 casos planificados). Ambas pasaron por archivo, por marcador y en la suite completa. El endpoint solo valida que la API responde.
   - [x] Verificar las cuatro pruebas unitarias de `BankService` con el repositorio simulado (6/31 casos funcionales acumulados).
   - [x] Automatizar cinco consultas de `CreditCardService` con el repositorio simulado (11/31 casos funcionales acumulados).
-  - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
+  - [x] Incorporar los 14 escenarios HTTP de tarjetas y dos adicionales con datos ficticios.
 
   - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.
   - [x] Corregir el aislamiento de las variables de entorno y verificar con TestClient y SQLite en memoria los casos de bancos (6/6), tarjetas (14/14), salud (200) y limpieza tras el rollback (asistente).
   - [x] Incorporar ocho casos HTTP de bancos (17/31 casos funcionales acumulados y dos adicionales).
 
-El desarrollador realizó la regresión manual de bancos en Swagger. La suite aislada comprueba el contrato HTTP de bancos. La ejecución en CI sigue pendiente.
+La suite aislada comprueba los contratos HTTP de salud, bancos y tarjetas. Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La ejecución en CI sigue pendiente.
 
 Actividades del frontend:
 
