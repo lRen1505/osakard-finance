@@ -188,6 +188,9 @@ Actividades del backend:
   - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
   - [x] Verificar manualmente las consultas sin registros y seis casos funcionales en PostgreSQL (pruebas del desarrollador).
   - [ ] Automatizar las pruebas del repositorio de tarjetas.
+  - [x] Implementar el listado y la consulta por ID en `CreditCardService`.
+  - [x] Verificar manualmente los seis casos del servicio de tarjetas (pruebas del desarrollador).
+  - [ ] Automatizar las pruebas del servicio de tarjetas.
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
 - [ ] Implementar recomendaciones.
