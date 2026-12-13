@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
+from backend.app.api.constants import MAX_BIGINT
 from backend.app.db.database import get_db
 from backend.app.schemas.bank import BankResponse
 from backend.app.services.bank_service import BankService
@@ -23,7 +24,9 @@ def get_banks(db: Session = Depends(get_db)):
 
 @router.get("/{bank_id}", response_model=BankResponse)
 def get_bank(
-    bank_id: int = Path(..., gt=0, description="Unique identifier of the bank"),
+    bank_id: int = Path(
+        ..., gt=0, le=MAX_BIGINT, description="Unique identifier of the bank"
+    ),
     db: Session = Depends(get_db),
 ):
 

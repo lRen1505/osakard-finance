@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
+from backend.app.api.constants import MAX_BIGINT
 from backend.app.db.database import get_db
 from backend.app.schemas.credit_card import CreditCardResponse
 from backend.app.services.credit_card_service import CreditCardService
@@ -16,7 +17,7 @@ router = APIRouter(
 def get_credit_cards(
     bank_id: int | None = Query(
     default=None,
-    gt=0
+    gt=0, le=MAX_BIGINT
 ),
     db: Session = Depends(get_db),
 ):
@@ -36,7 +37,7 @@ def get_credit_cards(
 def get_credit_card(
     card_id: int = Path(
     ...,
-    gt=0
+    gt=0, le=MAX_BIGINT
 ),
     db: Session = Depends(get_db),
 ):
