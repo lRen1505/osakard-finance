@@ -31,12 +31,12 @@ La revisión estática de [CreditCardService](backend/app/services/credit_card_s
 
 El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.py) y su [registro en FastAPI](backend/app/main.py). Ambas rutas reciben la sesión mediante `Depends(get_db)` y delegan las consultas en `CreditCardService`.
 
-- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0)`).
-- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
+- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0, le=MAX_BIGINT)`).
+- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0, le=MAX_BIGINT)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
 
 ### Validación de identificadores de bancos y tarjetas
 
-El detalle de bancos ahora exige un entero positivo mediante `Path(..., gt=0)`. Antes, cero y los enteros negativos llegaban al servicio. Ahora FastAPI los rechaza con 422, igual que en tarjetas. Un identificador positivo inexistente sigue produciendo 404.
+El detalle de bancos ahora exige un entero positivo mediante `Path(..., gt=0, le=MAX_BIGINT)`. Antes, cero y los enteros negativos llegaban al servicio. Ahora FastAPI los rechaza con 422, igual que en tarjetas. Un identificador positivo inexistente sigue produciendo 404.
 
 ### Pruebas aisladas ejecutadas por el asistente
 
@@ -125,6 +125,10 @@ Banks cubre los seis casos previstos y dos adicionales (catálogo vacío y banco
 CreditCard verifica el orden por nombre e ID, el JSON con campos completos y nulos, los filtros por banco, los registros ocultos y los errores 404 y 422. El catálogo vacío y un segundo banco activo amplían los 14 escenarios previstos. Se han completado 31/31 casos funcionales y cuatro adicionales.
 
 Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. Verifican el motor y la sesión aislados, el bloqueo de dotenv y de tres entradas de psycopg, la exclusión de `test_connection.py`, el rollback tras flush y commit, la restauración de un override previo y el rechazo de tarjetas sin banco. El asistente verificó los 45 casos también en orden inverso (0,50 s). Los cinco bloques pasaron con advertencias tratadas como errores, dependencias consistentes y sin errores de espacios en los cambios preparados.
+
+## Revisión previa al Pull Request
+
+**H-01.** Ambos detalles y el filtro de tarjetas aceptan enteros de 1 a 9223372036854775807. El máximo pasa la validación y el siguiente entero produce 422. El asistente comprobó OpenAPI y las 51 pruebas con advertencias como errores. El diff acumulado aún contiene espacios previos en la revisión 4cc94c6387c0.
 
 ## Pendientes
 

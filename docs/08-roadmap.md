@@ -219,7 +219,9 @@ Actividades del backend:
 
   - [x] Verificar el aislamiento con 10 casos persistentes y ejecutar la suite completa en orden normal e inverso.
 
-Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 45 pruebas: 9 unitarias y 36 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
+  - [x] Validar los tres identificadores BIGINT con seis casos de frontera.
+
+Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 51 pruebas: 9 unitarias y 42 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
 
 Actividades del frontend:
 
