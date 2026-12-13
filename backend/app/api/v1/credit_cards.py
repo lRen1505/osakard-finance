@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
 from backend.app.db.database import get_db
@@ -14,7 +14,10 @@ router = APIRouter(
 
 @router.get("/", response_model=list[CreditCardResponse])
 def get_credit_cards(
-    bank_id: int | None = None,
+    bank_id: int | None = Query(
+    default=None,
+    gt=0
+),
     db: Session = Depends(get_db),
 ):
 
@@ -31,7 +34,10 @@ def get_credit_cards(
     },
 )
 def get_credit_card(
-    card_id: int,
+    card_id: int = Path(
+    ...,
+    gt=0
+),
     db: Session = Depends(get_db),
 ):
 
