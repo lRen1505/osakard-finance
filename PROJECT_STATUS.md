@@ -54,12 +54,18 @@ El asistente revisó los archivos y el historial de Git. La revisión local no i
 
 Para el esquema de tarjetas, el desarrollador reportó que completó satisfactoriamente la compilación con `compileall`, la importación de `CreditCardResponse`, la validación de un objeto `CreditCard` con `model_validate()`, la conversión con `model_dump_json()` y la serialización de valores nulos como `null`.
 
+## Compatibilidad de TestClient
+
+El 13 de diciembre, el desarrollador simuló la instalación de httpx2 y luego instaló las dependencias de forma controlada. Confirmó que `pip check` terminó sin dependencias rotas y que pudo importar TestClient sin la `StarletteDeprecationWarning`. El endpoint `GET /api/v1/health` respondió HTTP 200. Los ocho casos de integración HTTP volvieron a pasar y el desarrollador confirmó el rollback y la limpieza de registros temporales.
+
+El asistente comprobó mediante los metadatos de `.venv` que las versiones de [requirements.txt](backend/requirements.txt) coinciden con las instaladas. Las únicas incorporaciones fueron `httpx2==2.18.1`, `httpcore2==2.18.1` y `truststore==0.10.5`.
+
 ## Metodología de desarrollo guiado
 
 El desarrollador escribe el código y ejecuta las operaciones de base de datos. El asistente revisa, explica y documenta los avances. Al aprobarse cada bloque, el asistente prepara el commit por responsabilidad, hace push y verifica la sincronización con GitHub según [AGENTS.md](AGENTS.md).
 
 ## Pendientes
 
-La siguiente actividad propuesta es revisar la `StarletteDeprecationWarning` observada por el desarrollador al usar TestClient con httpx. Quedan pendientes la automatización de las pruebas con pytest y la configuración definitiva de roles de mínimo privilegio.
+La siguiente actividad propuesta es incorporar los ocho casos HTTP a una suite persistente de pytest. También queda pendiente la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.

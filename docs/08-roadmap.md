@@ -201,7 +201,8 @@ Actividades del backend:
   - [ ] Documentar el esquema JSON y un ejemplo del error 404.
 - [ ] Ejecutar pruebas de integración.
   - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
-  - [ ] Revisar la advertencia de compatibilidad entre Starlette, TestClient y httpx.
+  - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
+  - [x] Confirmar con `pip check` la consistencia de dependencias, verificar HTTP 200 en salud y repetir los ocho casos HTTP con limpieza de datos (desarrollador).
   - [ ] Incorporar las pruebas HTTP de tarjetas a la suite de pytest.
 
 El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
