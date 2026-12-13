@@ -111,8 +111,11 @@ Cada bloque se valida por archivo, por marcadores y con la suite completa en pro
 | Bloque | Casos del bloque | Unitarias | Integración | Total | Tiempo |
 |---|---:|---:|---:|---:|---:|
 | BankService | 4 | 4 | 2 | 6 | 0,14 s |
+| CreditCardService | 5 | 9 | 2 | 11 | 0,17 s |
 
 El desarrollador implementó las cuatro pruebas de BankService. El asistente verificó la delegación al repositorio simulado para el listado con y sin resultados y la búsqueda por ID existente e inexistente.
+
+Las cinco pruebas de CreditCardService verifican el listado general, el filtro por banco, la lista vacía y el detalle existente o ausente. El repositorio simulado con `autospec` permite comprobar los argumentos y el número de llamadas sin consultar SQLite.
 
 ## Pendientes
 

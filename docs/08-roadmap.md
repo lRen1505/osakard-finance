@@ -210,7 +210,7 @@ Actividades del backend:
   - [x] Verificar la colección, la exclusión del diagnóstico y el aislamiento con seis comprobaciones temporales en SQLite (asistente).
   - [x] Verificar HTTP 200 y el JSON exacto de salud con dos pruebas persistentes de TestClient (2/31 casos planificados). Ambas pasaron por archivo, por marcador y en la suite completa. El endpoint solo valida que la API responde.
   - [x] Verificar las cuatro pruebas unitarias de `BankService` con el repositorio simulado (6/31 casos funcionales acumulados).
-  - [ ] Automatizar las consultas de `CreditCardService` con el repositorio simulado.
+  - [x] Automatizar cinco consultas de `CreditCardService` con el repositorio simulado (11/31 casos funcionales acumulados).
   - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
 
   - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.
