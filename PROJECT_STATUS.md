@@ -32,7 +32,7 @@ La revisión estática de [CreditCardService](backend/app/services/credit_card_s
 El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.py) y su [registro en FastAPI](backend/app/main.py). Ambas rutas reciben la sesión mediante `Depends(get_db)` y delegan las consultas en `CreditCardService`.
 
 - `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0, le=MAX_BIGINT)`).
-- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0, le=MAX_BIGINT)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
+- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0, le=MAX_BIGINT)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. Ambos detalles documentan el 404 con ErrorResponse y un ejemplo.
 
 ### Validación de identificadores de bancos y tarjetas
 
@@ -133,6 +133,8 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 **M-04, B-01 a B-03.** Banks desempata por `bank_id` y devuelve `list[Bank]` o `Bank | None` en ambas capas. Pasaron 52 pruebas, incluido el empate. Se alinearon los parámetros y se retiraron cuatro espacios de la línea 38 de la migración, sin cambiar SQL. El diff acumulado quedó limpio.
 
 **B-04.** Para respuestas nuevas se recomienda `str | None` si la clave debe estar presente aunque admita `null`. Reservar `= None` para claves que puedan omitirse al validar. Se mantienen los campos omitibles de BankResponse y los anulables obligatorios de CreditCardResponse.
+
+**M-03 y B-05.** Los seis casos de OpenAPI verifican límites, esquemas de éxito y error, ejemplos frente a TestClient y el contrato de salud. Pasaron 58 pruebas. Se mantienen las rutas y el 422 de FastAPI.
 
 ## Pendientes
 

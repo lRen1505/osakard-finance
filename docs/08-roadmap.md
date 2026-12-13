@@ -197,9 +197,9 @@ Actividades del backend:
 - [ ] Implementar recomendaciones.
 - [ ] Implementar simulaciones.
 - [ ] Gestionar errores de la API.
-- [ ] Documentar endpoints con OpenAPI.
+- [x] Documentar los endpoints actuales con OpenAPI.
   - [x] Registrar el listado y el detalle de tarjetas en Swagger y describir el error 404 del detalle.
-  - [ ] Documentar el esquema JSON y un ejemplo del error 404.
+  - [x] Documentar el esquema JSON y un ejemplo del error 404.
 - [x] Ejecutar pruebas de integración de salud, bancos y tarjetas con SQLite.
   - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
   - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
@@ -223,7 +223,9 @@ Actividades del backend:
 
   - [x] Probar el desempate por ID en bancos y unificar los tipos de retorno.
 
-Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 52 pruebas: 9 unitarias y 43 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
+  - [x] Contrastar ejemplos y esquemas de OpenAPI con la API aislada.
+
+Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 58 pruebas: 9 unitarias y 49 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
 
 Actividades del frontend:
 
