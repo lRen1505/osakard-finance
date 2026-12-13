@@ -80,6 +80,12 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Entorno de pruebas y PostgreSQL
+
+`backend/requirements.txt` usa UTF-8 sin BOM. La instalación limpia en Linux con Python 3.11 queda pendiente de verificación en GitHub Actions. Desde la raíz, `python -m pytest -W error` utiliza SQLite en memoria sin credenciales reales.
+
+Para validar Alembic en PostgreSQL aislado, comprobar que el esquema efectivo sea `public`, incluida la tabla `alembic_version`. Las revisiones presuponen los roles de Supabase `anon` y `authenticated`, que deben existir también en el entorno de ensayo. El rol de migraciones debe poder crear y administrar tablas y secuencias, activar RLS y revocar privilegios. Verificar que las identidades generen `banks_bank_id_seq` y `credit_cards_card_id_seq` antes de la revisión `4cc94c6387c0`. Su downgrade conserva las restricciones de seguridad. La revisión de permisos efectivos debe hacerse por separado con el rol de ejecución de la API.
+
 ## 📂 Documentación del proyecto
 
 ### Fase 1 - Investigación y planificación

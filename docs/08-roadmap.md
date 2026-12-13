@@ -225,6 +225,8 @@ Actividades del backend:
 
   - [x] Contrastar ejemplos y esquemas de OpenAPI con la API aislada.
 
+  - [x] Convertir requirements a UTF-8 sin BOM conservando las 38 versiones.
+
 Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 58 pruebas: 9 unitarias y 49 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
 
 Actividades del frontend:

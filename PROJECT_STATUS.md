@@ -136,6 +136,8 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 
 **M-03 y B-05.** Los seis casos de OpenAPI verifican límites, esquemas de éxito y error, ejemplos frente a TestClient y el contrato de salud. Pasaron 58 pruebas. Se mantienen las rutas y el 422 de FastAPI.
 
+**M-06.** El asistente comparó el contenido decodificado de requirements con la versión UTF-16 y comprobó con pip las 38 versiones instaladas. Pasaron las 58 pruebas y `pip check`. Queda pendiente instalar desde cero en Linux con Python 3.11 en GitHub Actions. Los prerrequisitos de M-02 se detallan en README.
+
 ## Pendientes
 
 Quedan pendientes las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
