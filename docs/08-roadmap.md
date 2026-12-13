@@ -215,9 +215,9 @@ Actividades del backend:
 
   - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.
   - [x] Corregir el aislamiento de las variables de entorno y verificar con TestClient y SQLite en memoria los casos de bancos (6/6), tarjetas (14/14), salud (200) y limpieza tras el rollback (asistente).
-  - [ ] Incorporar los casos de bancos a la suite persistente de pytest.
+  - [x] Incorporar ocho casos HTTP de bancos (17/31 casos funcionales acumulados y dos adicionales).
 
-El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
+El desarrollador realizó la regresión manual de bancos en Swagger. La suite aislada comprueba el contrato HTTP de bancos. La ejecución en CI sigue pendiente.
 
 Actividades del frontend:
 

@@ -112,10 +112,13 @@ Cada bloque se valida por archivo, por marcadores y con la suite completa en pro
 |---|---:|---:|---:|---:|---:|
 | BankService | 4 | 4 | 2 | 6 | 0,14 s |
 | CreditCardService | 5 | 9 | 2 | 11 | 0,17 s |
+| Banks HTTP | 8 | 9 | 10 | 19 | 0,33 s |
 
 El desarrollador implementó las cuatro pruebas de BankService. El asistente verificó la delegación al repositorio simulado para el listado con y sin resultados y la búsqueda por ID existente e inexistente.
 
 Las cinco pruebas de CreditCardService verifican el listado general, el filtro por banco, la lista vacía y el detalle existente o ausente. El repositorio simulado con `autospec` permite comprobar los argumentos y el número de llamadas sin consultar SQLite.
+
+Banks cubre los seis casos previstos y dos adicionales (catálogo vacío y banco inactivo por ID). Las pruebas comprueban el orden, la visibilidad, el JSON y la ubicación de los errores 422.
 
 ## Pendientes
 
