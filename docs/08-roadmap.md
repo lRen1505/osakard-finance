@@ -188,10 +188,10 @@ Actividades del backend:
   - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
   - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
   - [x] Verificar manualmente las consultas sin registros y seis casos funcionales en PostgreSQL (pruebas del desarrollador).
-  - [ ] Automatizar las pruebas del repositorio de tarjetas.
+  - [x] Verificar las consultas del repositorio de tarjetas mediante la integración HTTP con SQLite.
   - [x] Implementar el listado y la consulta por ID en `CreditCardService`.
   - [x] Verificar manualmente los seis casos del servicio de tarjetas (pruebas del desarrollador).
-  - [ ] Automatizar las pruebas del servicio de tarjetas.
+  - [x] Automatizar las pruebas unitarias del servicio de tarjetas.
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
 - [ ] Implementar recomendaciones.
@@ -200,7 +200,7 @@ Actividades del backend:
 - [ ] Documentar endpoints con OpenAPI.
   - [x] Registrar el listado y el detalle de tarjetas en Swagger y describir el error 404 del detalle.
   - [ ] Documentar el esquema JSON y un ejemplo del error 404.
-- [ ] Ejecutar pruebas de integración.
+- [x] Ejecutar pruebas de integración de salud, bancos y tarjetas con SQLite.
   - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
   - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
   - [x] Confirmar con `pip check` la consistencia de dependencias, verificar HTTP 200 en salud y repetir los ocho casos HTTP con limpieza de datos (desarrollador).
@@ -217,7 +217,9 @@ Actividades del backend:
   - [x] Corregir el aislamiento de las variables de entorno y verificar con TestClient y SQLite en memoria los casos de bancos (6/6), tarjetas (14/14), salud (200) y limpieza tras el rollback (asistente).
   - [x] Incorporar ocho casos HTTP de bancos (17/31 casos funcionales acumulados y dos adicionales).
 
-La suite aislada comprueba los contratos HTTP de salud, bancos y tarjetas. Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La ejecución en CI sigue pendiente.
+  - [x] Verificar el aislamiento con 10 casos persistentes y ejecutar la suite completa en orden normal e inverso.
+
+Se completaron 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 45 pruebas: 9 unitarias y 36 de integración, incluidas 10 de seguridad y aislamiento. La validación específica de PostgreSQL y la ejecución en CI siguen pendientes.
 
 Actividades del frontend:
 

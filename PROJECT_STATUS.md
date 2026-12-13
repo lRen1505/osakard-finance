@@ -46,21 +46,21 @@ La primera importación falló con `KeyError: 'DB_USER'` porque la simulación d
 - Banks (6/6): listado y detalle de 1 con 200, detalle de 99999 con 404 y valores 0, -5 y ABC con 422.
 - CreditCard (14/14): cuatro listados con y sin filtro, cuatro consultas de detalle con tarjetas visibles, ocultas o inexistentes y seis solicitudes con parámetros inválidos.
 - Salud devolvió 200. OpenAPI mostró `exclusiveMinimum: 0` en ambos detalles y el filtro por banco, además de la descripción `Unique identifier of the bank`. No hubo advertencias de Starlette.
-- Tras el rollback se verificaron cero filas en ambas tablas, el entorno restaurado y cero dependencias sobrescritas. Esta ejecución aislada no evaluó PostgreSQL, RLS ni los permisos de Supabase. La suite persistente de pytest sigue pendiente.
+- Tras el rollback se verificaron cero filas en ambas tablas, el entorno restaurado y cero dependencias sobrescritas. Esta ejecución aislada no evaluó PostgreSQL, RLS ni los permisos de Supabase.
 
 ## Verificaciones manuales del desarrollador
 
 Tras incorporar `gt=0`, el desarrollador confirmó 10/10 casos de validación. El listado sin filtro y los filtros por banco existente e inexistente devolvieron 200. Una tarjeta inexistente con ID positivo devolvió 404. Los valores `0`, `-5` y `ABC` devolvieron 422 para cada uno de los dos parámetros.
 
-El desarrollador repitió los ocho casos HTTP descritos a continuación con resultado satisfactorio (8/8). Confirmó el rollback y la ausencia de advertencias de Starlette. La incorporación de estas pruebas a una suite persistente de pytest sigue pendiente.
+El desarrollador repitió los ocho casos HTTP descritos a continuación con resultado satisfactorio (8/8). Confirmó el rollback y la ausencia de advertencias de Starlette.
 
 El 13 de diciembre, el desarrollador confirmó la compilación e importación del router y el registro de ambas rutas en Swagger. Obtuvo HTTP 200 para el listado vacío y los filtros por banco existente e inexistente, 404 para una tarjeta inexistente y 422 para el parámetro inválido `ABC`.
 
 El desarrollador ejecutó manualmente ocho casos de integración con TestClient y registros temporales. Pasaron el listado de tarjetas activas, la exclusión de tarjetas inactivas, la exclusión de bancos inactivos, el filtro por banco, la consulta por ID, la serialización JSON, la consulta de tarjetas ocultas por ID y la limpieza de datos. La ejecución terminó con `Rollback completed` y `All HTTP integration tests passed`.
 
-El desarrollador confirmó la compilación e importación de `CreditCardService`. Pasaron los seis casos manuales del servicio: listado, exclusión de tarjetas inactivas, filtro por banco, consulta por ID, tarjeta oculta por ID y tarjeta inexistente. La ejecución terminó con `Rollback completed` y `All service tests passed`. La automatización de estos casos sigue pendiente.
+El desarrollador confirmó la compilación e importación de `CreditCardService`. Pasaron los seis casos manuales del servicio: listado, exclusión de tarjetas inactivas, filtro por banco, consulta por ID, tarjeta oculta por ID y tarjeta inexistente. La ejecución terminó con `Rollback completed` y `All service tests passed`.
 
-El 12 de diciembre, el desarrollador reportó que el repositorio superó las comprobaciones de compilación, importación y consultas sin registros. También pasaron seis casos manuales contra PostgreSQL: listado de tarjetas activas, exclusión de tarjetas inactivas, exclusión de bancos inactivos, filtro por banco, consulta por ID y exclusión de tarjetas ocultas por ID. La ejecución terminó con `Rollback completed` y `All repository tests passed`. La automatización de estos casos sigue pendiente.
+El 12 de diciembre, el desarrollador reportó que el repositorio superó las comprobaciones de compilación, importación y consultas sin registros. También pasaron seis casos manuales contra PostgreSQL: listado de tarjetas activas, exclusión de tarjetas inactivas, exclusión de bancos inactivos, filtro por banco, consulta por ID y exclusión de tarjetas ocultas por ID. La ejecución terminó con `Rollback completed` y `All repository tests passed`.
 
 El desarrollador confirmó la conexión a Supabase, la configuración del ORM y la aplicación de la segunda migración. Reportó las siguientes verificaciones.
 
@@ -114,6 +114,7 @@ Cada bloque se valida por archivo, por marcadores y con la suite completa en pro
 | CreditCardService | 5 | 9 | 2 | 11 | 0,17 s |
 | Banks HTTP | 8 | 9 | 10 | 19 | 0,33 s |
 | CreditCard HTTP | 16 | 9 | 26 | 35 | 0,47 s |
+| Seguridad y aislamiento | 10 | 9 | 36 | 45 | 0,53 s |
 
 El desarrollador implementó las cuatro pruebas de BankService. El asistente verificó la delegación al repositorio simulado para el listado con y sin resultados y la búsqueda por ID existente e inexistente.
 
@@ -122,6 +123,8 @@ Las cinco pruebas de CreditCardService verifican el listado general, el filtro p
 Banks cubre los seis casos previstos y dos adicionales (catálogo vacío y banco inactivo por ID). Las pruebas comprueban el orden, la visibilidad, el JSON y la ubicación de los errores 422.
 
 CreditCard verifica el orden por nombre e ID, el JSON con campos completos y nulos, los filtros por banco, los registros ocultos y los errores 404 y 422. El catálogo vacío y un segundo banco activo amplían los 14 escenarios previstos. Se han completado 31/31 casos funcionales y cuatro adicionales.
+
+Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. Verifican el motor y la sesión aislados, el bloqueo de dotenv y de tres entradas de psycopg, la exclusión de `test_connection.py`, el rollback tras flush y commit, la restauración de un override previo y el rechazo de tarjetas sin banco. El asistente verificó los 45 casos también en orden inverso (0,50 s). Los cinco bloques pasaron con advertencias tratadas como errores, dependencias consistentes y sin errores de espacios en los cambios preparados.
 
 ## Pendientes
 
