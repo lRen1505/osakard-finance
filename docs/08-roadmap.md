@@ -183,6 +183,7 @@ Actividades del backend:
 - [x] Configurar FastAPI.
 - [x] Implementar endpoints bancarios.
 - [x] Implementar endpoints de tarjetas.
+  - [x] Validar identificadores positivos con `Query` para el filtro opcional `bank_id` y `Path` para `card_id`.
   - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
   - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
   - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
@@ -203,7 +204,10 @@ Actividades del backend:
   - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
   - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
   - [x] Confirmar con `pip check` la consistencia de dependencias, verificar HTTP 200 en salud y repetir los ocho casos HTTP con limpieza de datos (desarrollador).
-  - [ ] Incorporar las pruebas HTTP de tarjetas a la suite de pytest.
+  - [x] Repetir las verificaciones manuales tras validar identificadores (desarrollador): 10/10 casos de parámetros y 8/8 de regresión HTTP, con rollback y sin advertencias de Starlette.
+  - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
+
+El router de bancos conserva su validación anterior. Queda pendiente exigir identificadores positivos también en ese router.
 
 El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
 

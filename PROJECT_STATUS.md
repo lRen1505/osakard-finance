@@ -31,10 +31,16 @@ La revisión estática de [CreditCardService](backend/app/services/credit_card_s
 
 El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.py) y su [registro en FastAPI](backend/app/main.py). Ambas rutas reciben la sesión mediante `Depends(get_db)` y delegan las consultas en `CreditCardService`.
 
-- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es un entero opcional.
-- `GET /api/v1/credit-cards/{card_id}` requiere un entero y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
+- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0)`).
+- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
+
+La revisión estática confirmó que el router de tarjetas aplica ambas restricciones antes de llamar al servicio. El router de bancos conserva su comportamiento anterior: admite identificadores enteros sin exigir que sean positivos. Queda pendiente homogeneizar esa validación.
 
 ## Verificaciones manuales del desarrollador
+
+Tras incorporar `gt=0`, el desarrollador confirmó 10/10 casos de validación. El listado sin filtro y los filtros por banco existente e inexistente devolvieron 200. Una tarjeta inexistente con ID positivo devolvió 404. Los valores `0`, `-5` y `ABC` devolvieron 422 para cada uno de los dos parámetros.
+
+El desarrollador repitió los ocho casos HTTP descritos a continuación con resultado satisfactorio (8/8). Confirmó el rollback y la ausencia de advertencias de Starlette. La incorporación de estas pruebas a una suite persistente de pytest sigue pendiente.
 
 El 13 de diciembre, el desarrollador confirmó la compilación e importación del router y el registro de ambas rutas en Swagger. Obtuvo HTTP 200 para el listado vacío y los filtros por banco existente e inexistente, 404 para una tarjeta inexistente y 422 para el parámetro inválido `ABC`.
 
@@ -66,6 +72,6 @@ El desarrollador escribe el código y ejecuta las operaciones de base de datos. 
 
 ## Pendientes
 
-La siguiente actividad propuesta es incorporar los ocho casos HTTP a una suite persistente de pytest. También queda pendiente la configuración definitiva de roles de mínimo privilegio.
+Quedan pendientes la homogeneización de identificadores en el router de bancos, la incorporación de los casos de validación y regresión HTTP a pytest y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
