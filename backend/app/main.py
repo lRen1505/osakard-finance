@@ -4,12 +4,18 @@ from fastapi import FastAPI
 
 from backend.app.api.v1.banks import router as banks_router
 from backend.app.api.v1.credit_cards import router as credit_cards_router
+from backend.app.schemas.health import HealthResponse
 
 
 app = FastAPI(
     title="Osakard Finance API",
     description="API for credit card comparison and financial analytics.",
-    version="0.1.0"
+    version="0.1.0",
+    openapi_tags=[
+        {"name": "Banks", "description": "Browse active banks."},
+        {"name": "Credit Cards", "description": "Browse active cards from active banks."},
+        {"name": "Health", "description": "Check API availability."},
+    ],
 )
 
 
@@ -25,7 +31,12 @@ app.include_router(
 )
 
 
-@app.get("/", tags=["General"])
+@app.get(
+    "/",
+    tags=["General"],
+    summary="Get API information",
+    description="Return the project name, welcome message and API version.",
+)
 def root():
     return {
         "project": "Osakard Finance",
@@ -34,7 +45,13 @@ def root():
     }
 
 
-@app.get("/api/v1/health", tags=["Health"])
+@app.get(
+    "/api/v1/health",
+    tags=["Health"],
+    response_model=HealthResponse,
+    summary="Check API health",
+    description="Check that the API responds without probing database connectivity.",
+)
 def health_check():
     return {
         "status": "ok",
