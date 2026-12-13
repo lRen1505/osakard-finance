@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from backend.app.api.v1.banks import router as banks_router
+from backend.app.api.v1.credit_cards import router as credit_cards_router
 
 
 app = FastAPI(
@@ -15,6 +16,11 @@ app = FastAPI(
 # Register routers
 app.include_router(
     banks_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    credit_cards_router,
     prefix="/api/v1"
 )
 
