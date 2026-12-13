@@ -34,7 +34,19 @@ El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.
 - `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0)`).
 - `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
 
-La revisión estática confirmó que el router de tarjetas aplica ambas restricciones antes de llamar al servicio. El router de bancos conserva su comportamiento anterior: admite identificadores enteros sin exigir que sean positivos. Queda pendiente homogeneizar esa validación.
+### Validación de identificadores de bancos y tarjetas
+
+El detalle de bancos ahora exige un entero positivo mediante `Path(..., gt=0)`. Antes, cero y los enteros negativos llegaban al servicio. Ahora FastAPI los rechaza con 422, igual que en tarjetas. Un identificador positivo inexistente sigue produciendo 404.
+
+### Pruebas aisladas ejecutadas por el asistente
+
+La primera importación falló con `KeyError: 'DB_USER'` porque la simulación de `os.getenv` dejaba fuera los accesos directos a `os.environ`. Se sustituyó temporalmente el entorno antes de importar la aplicación, se bloqueó la carga de `.env` y se usó SQLite en memoria con datos ficticios y una sustitución de `get_db` en FastAPI. Las solicitudes se ejecutaron en modo de solo lectura.
+
+- Compilaron los 22 archivos de `backend/app`, la importación funcionó y `pip check` terminó sin dependencias rotas.
+- Banks (6/6): listado y detalle de 1 con 200, detalle de 99999 con 404 y valores 0, -5 y ABC con 422.
+- CreditCard (14/14): cuatro listados con y sin filtro, cuatro consultas de detalle con tarjetas visibles, ocultas o inexistentes y seis solicitudes con parámetros inválidos.
+- Salud devolvió 200. OpenAPI mostró `exclusiveMinimum: 0` en ambos detalles y el filtro por banco, además de la descripción `Unique identifier of the bank`. No hubo advertencias de Starlette.
+- Tras el rollback se verificaron cero filas en ambas tablas, el entorno restaurado y cero dependencias sobrescritas. Esta ejecución aislada no evaluó PostgreSQL, RLS ni los permisos de Supabase. La suite persistente de pytest sigue pendiente.
 
 ## Verificaciones manuales del desarrollador
 
@@ -72,6 +84,6 @@ El desarrollador escribe el código y ejecuta las operaciones de base de datos. 
 
 ## Pendientes
 
-Quedan pendientes la homogeneización de identificadores en el router de bancos, la incorporación de los casos de validación y regresión HTTP a pytest y la configuración definitiva de roles de mínimo privilegio.
+Quedan pendientes la incorporación de los casos de validación y regresión HTTP a pytest y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.

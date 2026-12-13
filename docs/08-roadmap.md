@@ -207,7 +207,9 @@ Actividades del backend:
   - [x] Repetir las verificaciones manuales tras validar identificadores (desarrollador): 10/10 casos de parámetros y 8/8 de regresión HTTP, con rollback y sin advertencias de Starlette.
   - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
 
-El router de bancos conserva su validación anterior. Queda pendiente exigir identificadores positivos también en ese router.
+  - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.
+  - [x] Corregir el aislamiento de las variables de entorno y verificar con TestClient y SQLite en memoria los casos de bancos (6/6), tarjetas (14/14), salud (200) y limpieza tras el rollback (asistente).
+  - [ ] Incorporar los casos de bancos a la suite persistente de pytest.
 
 El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
 
