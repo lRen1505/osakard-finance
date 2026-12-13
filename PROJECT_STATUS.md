@@ -1,6 +1,6 @@
 # Estado de Osakard Finance
 
-Actualización del 12 de diciembre de 2026 en `feature/credit-card-model`. La API de bancos permite listar bancos activos y consultarlos por ID. Las tarjetas ya cuentan con modelo ORM, esquema de respuesta, repositorio y servicio de lectura. Sus endpoints siguen pendientes.
+Actualización del 13 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
 ## Implementación comprobada por el asistente
 
@@ -25,9 +25,20 @@ La revisión estática de [CreditCardRepository](backend/app/repositories/credit
 
 ### Servicio de tarjetas
 
-La revisión estática de [CreditCardService](backend/app/services/credit_card_service.py) confirmó que el servicio entrega la sesión a `CreditCardRepository` y delega ambas consultas. `get_all_credit_cards()` conserva el filtro opcional por banco y devuelve una lista vacía cuando no hay coincidencias. `get_credit_card_by_id()` devuelve `None` para tarjetas inexistentes u ocultas. El futuro router determinará la respuesta HTTP.
+La revisión estática de [CreditCardService](backend/app/services/credit_card_service.py) confirmó que el servicio entrega la sesión a `CreditCardRepository` y delega ambas consultas. `get_all_credit_cards()` conserva el filtro opcional por banco y devuelve una lista vacía cuando no hay coincidencias. `get_credit_card_by_id()` devuelve `None` para tarjetas inexistentes u ocultas.
+
+### API de tarjetas
+
+El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.py) y su [registro en FastAPI](backend/app/main.py). Ambas rutas reciben la sesión mediante `Depends(get_db)` y delegan las consultas en `CreditCardService`.
+
+- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es un entero opcional.
+- `GET /api/v1/credit-cards/{card_id}` requiere un entero y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. OpenAPI declara la descripción del 404. Queda por añadir el esquema y un ejemplo del cuerpo.
 
 ## Verificaciones manuales del desarrollador
+
+El 13 de diciembre, el desarrollador confirmó la compilación e importación del router y el registro de ambas rutas en Swagger. Obtuvo HTTP 200 para el listado vacío y los filtros por banco existente e inexistente, 404 para una tarjeta inexistente y 422 para el parámetro inválido `ABC`.
+
+El desarrollador ejecutó manualmente ocho casos de integración con TestClient y registros temporales. Pasaron el listado de tarjetas activas, la exclusión de tarjetas inactivas, la exclusión de bancos inactivos, el filtro por banco, la consulta por ID, la serialización JSON, la consulta de tarjetas ocultas por ID y la limpieza de datos. La ejecución terminó con `Rollback completed` y `All HTTP integration tests passed`.
 
 El desarrollador confirmó la compilación e importación de `CreditCardService`. Pasaron los seis casos manuales del servicio: listado, exclusión de tarjetas inactivas, filtro por banco, consulta por ID, tarjeta oculta por ID y tarjeta inexistente. La ejecución terminó con `Rollback completed` y `All service tests passed`. La automatización de estos casos sigue pendiente.
 
@@ -49,6 +60,6 @@ El desarrollador escribe el código y ejecuta las operaciones de base de datos. 
 
 ## Pendientes
 
-La siguiente actividad propuesta es implementar el router de tarjetas, previa aprobación. Quedan pendientes la validación de respuestas HTTP, las pruebas automatizadas y la configuración definitiva de roles de mínimo privilegio.
+La siguiente actividad propuesta es revisar la `StarletteDeprecationWarning` observada por el desarrollador al usar TestClient con httpx. Quedan pendientes la automatización de las pruebas con pytest y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.

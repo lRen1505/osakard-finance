@@ -182,7 +182,7 @@ Actividades del backend:
 
 - [x] Configurar FastAPI.
 - [x] Implementar endpoints bancarios.
-- [ ] Implementar endpoints de tarjetas.
+- [x] Implementar endpoints de tarjetas.
   - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
   - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
   - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
@@ -197,7 +197,12 @@ Actividades del backend:
 - [ ] Implementar simulaciones.
 - [ ] Gestionar errores de la API.
 - [ ] Documentar endpoints con OpenAPI.
+  - [x] Registrar el listado y el detalle de tarjetas en Swagger y describir el error 404 del detalle.
+  - [ ] Documentar el esquema JSON y un ejemplo del error 404.
 - [ ] Ejecutar pruebas de integración.
+  - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
+  - [ ] Revisar la advertencia de compatibilidad entre Starlette, TestClient y httpx.
+  - [ ] Incorporar las pruebas HTTP de tarjetas a la suite de pytest.
 
 El desarrollador realizó pruebas manuales de regresión de las consultas de bancos en Swagger. Las pruebas automatizadas de los endpoints y su ejecución en CI siguen pendientes.
 

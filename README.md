@@ -61,7 +61,7 @@ Ayudar a los usuarios a identificar los productos financieros que mejor se adapt
 
 ## 🗺️ Roadmap
 
-La API permite consultar bancos. El modelo de tarjetas y sus migraciones ya están implementados. Los endpoints de tarjetas siguen pendientes. Consulta el [estado del proyecto](PROJECT_STATUS.md) para conocer las verificaciones realizadas.
+La API permite consultar bancos y tarjetas activas de bancos activos. El listado `GET /api/v1/credit-cards/` admite el filtro opcional `bank_id`. El detalle se consulta con `GET /api/v1/credit-cards/{card_id}`. Consulta el [estado del proyecto](PROJECT_STATUS.md) para conocer las verificaciones realizadas.
 
 
 - [x] Fase 1 - Documentación e investigación.
