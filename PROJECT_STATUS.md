@@ -98,8 +98,14 @@ Usar solicitudes secuenciales y preparar datos con identificadores explícitos. 
 
 El asistente ejecutó seis comprobaciones temporales con pytest 9.2.0 y advertencias tratadas como errores. Pasaron los bloqueos, la creación de tablas, las consultas HTTP con datos ficticios y salud (200), la limpieza entre casos, el rechazo de una clave foránea inválida y la recuperación posterior. Se verificaron la restauración del entorno y los overrides, la liberación del motor y la detección de importaciones anticipadas. La colección desde la raíz y la búsqueda ampliada a `backend` excluyeron el diagnóstico de conexión. `pip check` pasó. Se eliminó el archivo temporal.
 
+### Pruebas persistentes de salud (2/31 casos planificados)
+
+El desarrollador implementó [dos pruebas de integración](backend/tests/integration/test_health.py) y reportó 2 aprobadas en 0,12 s. Cada caso recibe su propio `client` y consulta `GET /api/v1/health`. Uno verifica HTTP 200 y el otro compara el JSON completo con `{"status":"ok","service":"osakard-finance-api"}`. El endpoint comprueba que la API responde. No consulta la base de datos ni comprueba la disponibilidad de Supabase.
+
+El asistente confirmó que ambas pruebas pasaron por archivo con `-W error` (0,14 s), por marcador `integration` (0,11 s) y en la suite completa (0,13 s). Las tres ejecuciones usaron las fixtures aisladas y solo recopilaron esos dos casos. `backend/test_connection.py` quedó excluido. También pasaron `pip check` y `git diff --check`.
+
 ## Pendientes
 
-El siguiente paso propuesto es la primera prueba persistente de salud. Quedan pendientes las suites unitarias y de integración, las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
+El siguiente paso propuesto son las pruebas unitarias de `BankService` con el repositorio simulado. Quedan pendientes los demás casos unitarios y de integración, las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
