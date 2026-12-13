@@ -130,6 +130,10 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 
 **H-01.** Ambos detalles y el filtro de tarjetas aceptan enteros de 1 a 9223372036854775807. El máximo pasa la validación y el siguiente entero produce 422. El asistente comprobó OpenAPI y las 51 pruebas con advertencias como errores. El diff acumulado aún contiene espacios previos en la revisión 4cc94c6387c0.
 
+**M-04, B-01 a B-03.** Banks desempata por `bank_id` y devuelve `list[Bank]` o `Bank | None` en ambas capas. Pasaron 52 pruebas, incluido el empate. Se alinearon los parámetros y se retiraron cuatro espacios de la línea 38 de la migración, sin cambiar SQL. El diff acumulado quedó limpio.
+
+**B-04.** Para respuestas nuevas se recomienda `str | None` si la clave debe estar presente aunque admita `null`. Reservar `= None` para claves que puedan omitirse al validar. Se mantienen los campos omitibles de BankResponse y los anulables obligatorios de CreditCardResponse.
+
 ## Pendientes
 
 Quedan pendientes las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
