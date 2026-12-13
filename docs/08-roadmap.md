@@ -205,6 +205,9 @@ Actividades del backend:
   - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
   - [x] Confirmar con `pip check` la consistencia de dependencias, verificar HTTP 200 en salud y repetir los ocho casos HTTP con limpieza de datos (desarrollador).
   - [x] Repetir las verificaciones manuales tras validar identificadores (desarrollador): 10/10 casos de parámetros y 8/8 de regresión HTTP, con rollback y sin advertencias de Starlette.
+  - [x] Configurar en `pytest.ini` el descubrimiento, los marcadores y la exclusión de `backend/test_connection.py` desde la raíz (revisión estática).
+  - [ ] Preparar el aislamiento previo a las importaciones y las fixtures de SQLite en `backend/tests/conftest.py`.
+  - [ ] Verificar la colección de la suite aislada y la exclusión del diagnóstico de conexión.
   - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
 
   - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.

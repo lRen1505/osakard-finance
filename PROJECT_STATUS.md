@@ -82,8 +82,14 @@ El asistente comprobó mediante los metadatos de `.venv` que las versiones de [r
 
 El desarrollador escribe el código y ejecuta las operaciones de base de datos. El asistente revisa, explica y documenta los avances. Al aprobarse cada bloque, el asistente prepara el commit por responsabilidad, hace push y verifica la sincronización con GitHub según [AGENTS.md](AGENTS.md).
 
+## Configuración inicial de pytest
+
+El [pytest.ini](pytest.ini) de la raíz define el descubrimiento en `backend/tests`, añade la raíz a la ruta de importación y registra los marcadores `unit` e `integration` con validación estricta. El asistente revisó la sintaxis INI, los patrones y las opciones de pytest 9.2.0 de forma estática. La colección y la ejecución siguen pendientes.
+
+Para la ejecución local y la futura integración con GitHub Actions, usar la raíz del repositorio como directorio de trabajo. Desde allí, `--ignore=backend/test_connection.py` excluye el diagnóstico de conexión de la búsqueda recursiva. Mientras falte `backend/tests`, pytest puede ampliar la búsqueda al directorio de ejecución. La exclusión no impide importar el módulo directamente.
+
 ## Pendientes
 
-Quedan pendientes la incorporación de los casos de validación y regresión HTTP a pytest y la configuración definitiva de roles de mínimo privilegio.
+El siguiente paso es preparar el aislamiento en `backend/tests/conftest.py` antes de importar la aplicación. Quedan pendientes las fixtures de SQLite, las pruebas unitarias y de integración persistentes, la comprobación del descubrimiento, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
