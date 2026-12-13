@@ -185,6 +185,9 @@ Actividades del backend:
 - [ ] Implementar endpoints de tarjetas.
   - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
   - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
+  - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
+  - [x] Verificar manualmente las consultas sin registros y seis casos funcionales en PostgreSQL (pruebas del desarrollador).
+  - [ ] Automatizar las pruebas del repositorio de tarjetas.
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
 - [ ] Implementar recomendaciones.

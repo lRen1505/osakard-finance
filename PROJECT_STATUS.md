@@ -1,6 +1,6 @@
 # Estado de Osakard Finance
 
-Actualización del 11 de diciembre de 2026 en `feature/credit-card-model`. La API de bancos permite listar bancos activos y consultarlos por ID. Las tarjetas ya cuentan con modelo ORM y esquema de respuesta. Sus endpoints siguen pendientes.
+Actualización del 12 de diciembre de 2026 en `feature/credit-card-model`. La API de bancos permite listar bancos activos y consultarlos por ID. Las tarjetas ya cuentan con modelo ORM, esquema de respuesta y repositorio de lectura. Sus endpoints siguen pendientes.
 
 ## Implementación comprobada por el asistente
 
@@ -16,7 +16,16 @@ La revisión estática del código y del [diccionario de datos](docs/07-modelo-d
 
 La revisión estática de [CreditCardResponse](backend/app/schemas/credit_card.py) confirmó que `from_attributes=True` permite leer los atributos del modelo ORM. La respuesta incluye nueve campos y excluye las fechas de auditoría y la relación `bank`. Los campos `payment_network`, `card_segment`, `product_url` e `image_url` deben estar presentes y admiten `null`.
 
+### Repositorio de tarjetas
+
+La revisión estática de [CreditCardRepository](backend/app/repositories/credit_card_repository.py) confirmó que ambas consultas usan la relación `CreditCard.bank` y exigen que la tarjeta y su banco estén activos. El repositorio recibe una sesión de SQLAlchemy y solo define consultas de lectura.
+
+- `get_all(bank_id=None)` admite un filtro por banco y ordena por nombre y luego por `card_id`. Devuelve una lista vacía si ninguna tarjeta cumple los filtros.
+- `get_by_id(card_id)` devuelve una instancia de `CreditCard` o `None` si la tarjeta no existe, está inactiva o pertenece a un banco inactivo.
+
 ## Verificaciones manuales del desarrollador
+
+El 12 de diciembre, el desarrollador reportó que el repositorio superó las comprobaciones de compilación, importación y consultas sin registros. También pasaron seis casos manuales contra PostgreSQL: listado de tarjetas activas, exclusión de tarjetas inactivas, exclusión de bancos inactivos, filtro por banco, consulta por ID y exclusión de tarjetas ocultas por ID. La ejecución terminó con `Rollback completed` y `All repository tests passed`. La automatización de estos casos sigue pendiente.
 
 El desarrollador confirmó la conexión a Supabase, la configuración del ORM y la aplicación de la segunda migración. Reportó las siguientes verificaciones.
 
@@ -34,6 +43,6 @@ El desarrollador escribe el código y ejecuta las operaciones de base de datos. 
 
 ## Pendientes
 
-La siguiente actividad propuesta es definir las consultas del repositorio de tarjetas y sus casos de prueba, previa aprobación. Quedan pendientes el servicio, los endpoints de tarjetas, la validación de respuestas HTTP, las pruebas automatizadas y la configuración definitiva de roles de mínimo privilegio.
+La siguiente actividad propuesta es implementar la capa de servicio de tarjetas, previa aprobación. Quedan pendientes los endpoints de tarjetas, la validación de respuestas HTTP, las pruebas automatizadas y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
