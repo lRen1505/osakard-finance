@@ -16,9 +16,10 @@ router = APIRouter(
 @router.get("/", response_model=list[CreditCardResponse])
 def get_credit_cards(
     bank_id: int | None = Query(
-    default=None,
-    gt=0, le=MAX_BIGINT
-),
+        default=None,
+        gt=0,
+        le=MAX_BIGINT,
+    ),
     db: Session = Depends(get_db),
 ):
 
@@ -36,9 +37,10 @@ def get_credit_cards(
 )
 def get_credit_card(
     card_id: int = Path(
-    ...,
-    gt=0, le=MAX_BIGINT
-),
+        ...,
+        gt=0,
+        le=MAX_BIGINT,
+    ),
     db: Session = Depends(get_db),
 ):
 

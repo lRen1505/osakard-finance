@@ -35,7 +35,7 @@ def upgrade() -> None:
         "public.banks, public.alembic_version "
         "FROM PUBLIC, anon, authenticated"
     )
-    
+
     op.execute(
         "REVOKE ALL PRIVILEGES ON SEQUENCE "
         "public.banks_bank_id_seq, "
