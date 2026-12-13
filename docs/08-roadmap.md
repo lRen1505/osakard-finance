@@ -209,7 +209,8 @@ Actividades del backend:
   - [x] Preparar el aislamiento antes de importar la aplicación con `test_engine` por sesión y `db_session` y `client` por prueba en `backend/tests/conftest.py`.
   - [x] Verificar la colección, la exclusión del diagnóstico y el aislamiento con seis comprobaciones temporales en SQLite (asistente).
   - [x] Verificar HTTP 200 y el JSON exacto de salud con dos pruebas persistentes de TestClient (2/31 casos planificados). Ambas pasaron por archivo, por marcador y en la suite completa. El endpoint solo valida que la API responde.
-  - [ ] Implementar las pruebas unitarias de `BankService` con el repositorio simulado.
+  - [x] Verificar las cuatro pruebas unitarias de `BankService` con el repositorio simulado (6/31 casos funcionales acumulados).
+  - [ ] Automatizar las consultas de `CreditCardService` con el repositorio simulado.
   - [ ] Incorporar los casos de validación y regresión HTTP de tarjetas a la suite de pytest.
 
   - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.

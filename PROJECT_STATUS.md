@@ -98,14 +98,24 @@ Usar solicitudes secuenciales y preparar datos con identificadores explícitos. 
 
 El asistente ejecutó seis comprobaciones temporales con pytest 9.2.0 y advertencias tratadas como errores. Pasaron los bloqueos, la creación de tablas, las consultas HTTP con datos ficticios y salud (200), la limpieza entre casos, el rechazo de una clave foránea inválida y la recuperación posterior. Se verificaron la restauración del entorno y los overrides, la liberación del motor y la detección de importaciones anticipadas. La colección desde la raíz y la búsqueda ampliada a `backend` excluyeron el diagnóstico de conexión. `pip check` pasó. Se eliminó el archivo temporal.
 
-### Pruebas persistentes de salud (2/31 casos planificados)
+### Pruebas persistentes de salud
 
 El desarrollador implementó [dos pruebas de integración](backend/tests/integration/test_health.py) y reportó 2 aprobadas en 0,12 s. Cada caso recibe su propio `client` y consulta `GET /api/v1/health`. Uno verifica HTTP 200 y el otro compara el JSON completo con `{"status":"ok","service":"osakard-finance-api"}`. El endpoint comprueba que la API responde. No consulta la base de datos ni comprueba la disponibilidad de Supabase.
 
 El asistente confirmó que ambas pruebas pasaron por archivo con `-W error` (0,14 s), por marcador `integration` (0,11 s) y en la suite completa (0,13 s). Las tres ejecuciones usaron las fixtures aisladas y solo recopilaron esos dos casos. `backend/test_connection.py` quedó excluido. También pasaron `pip check` y `git diff --check`.
 
+### Avance de la suite persistente
+
+Cada bloque se valida por archivo, por marcadores y con la suite completa en procesos separados con `-W error`, además de `pip check` y `git diff --check`. Los tiempos corresponden a la ejecución completa de pytest en cada cierre. Los casos planificados miden avance funcional, no cobertura de código.
+
+| Bloque | Casos del bloque | Unitarias | Integración | Total | Tiempo |
+|---|---:|---:|---:|---:|---:|
+| BankService | 4 | 4 | 2 | 6 | 0,14 s |
+
+El desarrollador implementó las cuatro pruebas de BankService. El asistente verificó la delegación al repositorio simulado para el listado con y sin resultados y la búsqueda por ID existente e inexistente.
+
 ## Pendientes
 
-El siguiente paso propuesto son las pruebas unitarias de `BankService` con el repositorio simulado. Quedan pendientes los demás casos unitarios y de integración, las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
+Quedan pendientes las verificaciones específicas de PostgreSQL, la ejecución en CI y la configuración definitiva de roles de mínimo privilegio.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
