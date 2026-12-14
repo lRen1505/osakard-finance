@@ -1,0 +1,66 @@
+
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Check Python version
+        run: python --version
+
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Check dependencies
+        id: dependency_check
+        run: python -m pip check
+
+      - name: Run unit tests
+        run: python -m pytest -m unit -W error
+
+      - name: Run integration tests
+        if: ${{ !cancelled() && steps.dependency_check.outcome == 'success' }}
+        run: python -m pytest -m integration -W error
+
+      - name: Run full test suite
+        if: ${{ !cancelled() && steps.dependency_check.outcome == 'success' }}
+        run: python -m pytest -W error --junitxml=test-results/pytest-results.xml
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: test-results/pytest-results.xml
+          retention-days: 7
+          if-no-files-found: warn
