@@ -229,7 +229,7 @@ Actividades del backend:
 
   - [x] Verificar unicidad por banco, integridad referencial y rollback en SQLite.
 
-La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 61 pruebas: 9 unitarias y 52 de integración, incluidas 10 de seguridad y aislamiento. Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento, CI en Linux y la medición de cobertura.
+La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 61 pruebas: 9 unitarias y 52 de integración, incluidas 10 de seguridad y aislamiento. Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento y la medición de cobertura.
 
 Actividades del frontend:
 
@@ -265,8 +265,13 @@ Actividades:
 
 - [ ] Configurar Docker para desarrollo local.
 - [x] Configurar variables de entorno.
-- [ ] Configurar GitHub Actions.
-- [ ] Automatizar pruebas del backend.
+- [x] Configurar GitHub Actions para el backend con permisos de lectura y pruebas aisladas en SQLite.
+  - [x] Activar CI en push a `main`, `develop` y `feature/**` y en pull requests hacia `main` y `develop`.
+  - [x] Validar la instalación limpia y `pip check` en Ubuntu 24.04 con Python 3.11.
+- [x] Automatizar pruebas del backend. [Backend CI #1](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712) pasó 9/9 unitarias, 52/52 de integración y 61/61 en la suite completa.
+  - [x] Configurar JUnit XML y confirmar la publicación de `backend-test-results`.
+  - [ ] Inspeccionar el contenido del XML.
+  - [ ] Verificar con un fallo controlado el estado del job y la publicación del reporte.
 - [ ] Automatizar pruebas del frontend.
 - [ ] Configurar controles de seguridad.
   - [x] Incorporar RLS y revocaciones de privilegios sobre tablas y secuencias en las migraciones del catálogo.

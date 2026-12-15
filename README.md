@@ -8,6 +8,7 @@
 Plataforma inteligente de recomendación y análisis de productos financieros.
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+[![Backend CI en feature/credit-card-model](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml/badge.svg?branch=feature%2Fcredit-card-model)](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml?query=branch%3Afeature%2Fcredit-card-model)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react)
 ![AWS](https://img.shields.io/badge/AWS-232F3E?logo=amazonwebservices)
@@ -80,9 +81,17 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Integración continua del backend
+
+[Backend CI](.github/workflows/backend-ci.yml) se ejecuta en GitHub Actions con cada push a `main`, `develop` o `feature/**` y en pull requests hacia `main` o `develop`. El job instala las dependencias en Ubuntu 24.04 con Python 3.11, ejecuta `pip check` y corre las pruebas unitarias, las de integración y la suite completa con las advertencias tratadas como errores.
+
+En [Backend CI #1](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712) pasaron las 61 pruebas (9 unitarias y 52 de integración). El job duró 45 segundos y la ejecución completa, 49 segundos. GitHub publicó `backend-test-results`, configurado para conservar el reporte JUnit XML durante siete días. La inspección del archivo sigue pendiente.
+
+El workflow solo solicita `contents: read`. Las pruebas usan SQLite en memoria y datos ficticios. La CI no ejecuta migraciones ni despliegues. Consulta los [resultados y límites de la validación](PROJECT_STATUS.md#integración-continua-del-backend).
+
 ## Entorno de pruebas y PostgreSQL
 
-`backend/requirements.txt` usa UTF-8 sin BOM. La instalación limpia en Linux con Python 3.11 queda pendiente de verificación en GitHub Actions. Desde la raíz, `python -m pytest -W error` utiliza SQLite en memoria sin credenciales reales.
+`backend/requirements.txt` usa UTF-8 sin BOM. Desde la raíz, ejecuta `python -m pytest -W error` para reproducir la suite completa sin credenciales reales.
 
 Para validar Alembic en PostgreSQL aislado, comprobar que el esquema efectivo sea `public`, incluida la tabla `alembic_version`. Las revisiones presuponen los roles de Supabase `anon` y `authenticated`, que deben existir también en el entorno de ensayo. El rol de migraciones debe poder crear y administrar tablas y secuencias, activar RLS y revocar privilegios. Verificar que las identidades generen `banks_bank_id_seq` y `credit_cards_card_id_seq` antes de la revisión `4cc94c6387c0`. Su downgrade conserva las restricciones de seguridad. La revisión de permisos efectivos debe hacerse por separado con el rol de ejecución de la API.
 

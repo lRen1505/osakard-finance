@@ -1,6 +1,6 @@
 # Estado de Osakard Finance
 
-Actualización del 13 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
+Actualización del 14 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
 ## Implementación comprobada por el asistente
 
@@ -136,14 +136,28 @@ Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. 
 
 **M-03 y B-05.** Los seis casos de OpenAPI verifican límites, esquemas de éxito y error, ejemplos frente a TestClient y el contrato de salud. Pasaron 58 pruebas. Se mantienen las rutas y el 422 de FastAPI.
 
-**M-06.** El asistente comparó el contenido decodificado de requirements con la versión UTF-16 y comprobó con pip las 38 versiones instaladas. Pasaron las 58 pruebas y `pip check`. Queda pendiente instalar desde cero en Linux con Python 3.11 en GitHub Actions. Los prerrequisitos de M-02 se detallan en README.
+**M-06.** El asistente comparó el contenido decodificado de requirements con la versión UTF-16 y comprobó con pip las 38 versiones instaladas. Pasaron las 58 pruebas y `pip check`. Backend CI #1 confirmó la instalación limpia en Ubuntu. Los prerrequisitos de M-02 se detallan en README.
 
 **M-07 (SQLite).** Se rechazan slugs repetidos dentro del banco y la reasignación a un banco inexistente. Dos bancos pueden compartir slug de tarjeta. La primera comprobación de limpieza abrió una transacción antes del rollback. Al separar las fixtures se verificaron ambas tablas vacías antes y después de cada caso. El asistente confirmó 9 pruebas unitarias y 52 de integración (61 en total) con `-W error`, `pip check` y ambos controles de espacios. SQLite no certifica el comportamiento de PostgreSQL.
+
+## Integración continua del backend
+
+El [workflow Backend CI](.github/workflows/backend-ci.yml) se activa con cada push a `main`, `develop` o `feature/**` y en pull requests dirigidos a `main` o `develop`. El único job, `Backend Tests`, tiene un límite de 10 minutos. Configura Python 3.11 y la caché de pip en Ubuntu 24.04, instala las dependencias y ejecuta `pip check`. Después ejecuta pytest por marcador y la suite completa con `-W error`.
+
+El token solo concede `contents: read` y checkout no conserva credenciales. Las pruebas usan el aislamiento de pytest descrito arriba, sin secretos de producción ni acceso a Supabase. El workflow no despliega la aplicación.
+
+### Primera ejecución
+
+El asistente confirmó en GitHub que el push de `61c7f32` a `feature/credit-card-model` activó [Backend CI #1 (49219097712)](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712). La ejecución terminó en **Success** en 49 segundos. El job duró 45 segundos y se publicó el artifact `backend-test-results`.
+
+El desarrollador revisó los logs y confirmó la instalación en Ubuntu 24.04 con Python 3.11, el éxito de `pip check` y los resultados de pytest. Pasaron 9/9 pruebas unitarias, 52/52 de integración y 61/61 al repetir la suite completa. Estas cifras cuentan casos y no miden cobertura de código.
+
+La suite completa genera `test-results/pytest-results.xml` en formato JUnit. La carga del artifact se intenta incluso tras fallos y la retención configurada es de siete días. La inspección del XML sigue pendiente. Si la verificación de dependencias pasa y la ejecución no se cancela, las condiciones permiten continuar con integración y la suite completa tras un fallo previo de pruebas. Falta comprobar ese escenario de forma controlada.
 
 ## Pendientes
 
 Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
 
-Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05), GitHub Actions y la medición de cobertura. La creación del PR y el merge requieren aprobación.
+Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05), la medición de cobertura y la evaluación de referencias SHA completas para las acciones. La creación del PR y el merge requieren aprobación.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
