@@ -1,6 +1,6 @@
 # Estado de Osakard Finance
 
-Actualización del 14 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
+Actualización del 15 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
 ## Implementación comprobada por el asistente
 
@@ -152,7 +152,20 @@ El asistente confirmó en GitHub que el push de `61c7f32` a `feature/credit-card
 
 El desarrollador revisó los logs y confirmó la instalación en Ubuntu 24.04 con Python 3.11, el éxito de `pip check` y los resultados de pytest. Pasaron 9/9 pruebas unitarias, 52/52 de integración y 61/61 al repetir la suite completa. Estas cifras cuentan casos y no miden cobertura de código.
 
-La suite completa genera `test-results/pytest-results.xml` en formato JUnit. La carga del artifact se intenta incluso tras fallos y la retención configurada es de siete días. La inspección del XML sigue pendiente. Si la verificación de dependencias pasa y la ejecución no se cancela, las condiciones permiten continuar con integración y la suite completa tras un fallo previo de pruebas. Falta comprobar ese escenario de forma controlada.
+La suite completa genera `test-results/pytest-results.xml` en formato JUnit. La carga del artifact se intenta incluso tras fallos y la retención configurada es de siete días.
+
+### Simulación controlada y recuperación
+
+Tras el éxito de [Backend CI #2](https://github.com/lRen1505/osakard-finance/actions/runs/49467235757), el asistente creó `feature/ci-failure-demo` desde `37e7edd` para verificar que un fallo unitario marque el job como fallido y permita completar el diagnóstico. Solo se añadió y retiró `backend/tests/unit/test_ci_failure_demo.py`. Se conserva la rama como evidencia.
+
+| Commit temporal | pytest local con `-W error` | Ejecución remota | Artifact |
+|---|---|---|---|
+| `7fd3363` | Unitarias 9 aprobadas y 1 fallida, integración 52 aprobadas, suite 61 aprobadas y 1 fallida | [#3 · 49479199236](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236) · Failure, 33 s | `backend-test-results` (16851525206), 1,44 KB |
+| `41663ca` | Unitarias 9/9, integración 52/52, suite 61/61 | [#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848) · Success, 34 s | `backend-test-results` (16850401935), 1,25 KB |
+
+En local solo falló la aserción intencional de `test_ci_failure_demo` en la línea 6. En el [job #3](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236/job/152318214112), GitHub registró código 1 en unitarias y suite completa. Integración y la carga del reporte finalizaron con éxito. El pipeline conservó el estado fallido y publicó evidencia. En el [job #4](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848/job/152320638094) pasaron los tres pasos de pruebas y la publicación. El árbol restaurado coincidió con el de `37e7edd` antes del cierre documental.
+
+La publicación del archivo configurado como única entrada del artifact respalda la generación del JUnit. La API denegó la descarga del ZIP de #3 (401) y de los logs (403). Quedan sin verificar el contenido XML, los recuentos remotos exactos y el mensaje de la aserción en el runner.
 
 ## Pendientes
 
