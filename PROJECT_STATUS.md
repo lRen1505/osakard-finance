@@ -167,10 +167,16 @@ En local solo falló la aserción intencional de `test_ci_failure_demo` en la l�
 
 La publicación del archivo configurado como única entrada del artifact respalda la generación del JUnit. La API denegó la descarga del ZIP de #3 (401) y de los logs (403). Quedan sin verificar el contenido XML, los recuentos remotos exactos y el mensaje de la aserción en el runner.
 
+### Seguridad y concurrencia de Backend CI
+
+- [3847cfe · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49484736696). Se verificaron los SHA completos contra las etiquetas oficiales de checkout v7.0.1, setup-python v7.1.0 y upload-artifact v7.0.2. Se mantienen `contents: read` y `persist-credentials: false`.
+- [8f0bb90 · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49484945117). La concurrencia agrupa por `github.workflow` y `github.ref`. Un push y un PR tienen referencias distintas. Se comprobó la separación mediante ejemplos locales, sin provocar cancelaciones en GitHub.
+- [3cd59e1 · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49485105230). Se validó localmente la configuración semanal de [Dependabot](.github/dependabot.yml) para `github-actions` en la raíz. Queda pendiente comprobar la primera revisión cuando el archivo llegue a `main`. Revisar los cambios de SHA y las notas de versión antes de aceptar actualizaciones.
+
 ## Pendientes
 
 Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
 
-Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05), la medición de cobertura y la evaluación de referencias SHA completas para las acciones. La creación del PR y el merge requieren aprobación.
+Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. La creación del PR y el merge requieren aprobación.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.

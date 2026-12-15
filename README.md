@@ -87,7 +87,9 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 
 En [Backend CI #1](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712) pasaron las 61 pruebas (9 unitarias y 52 de integración). El job duró 45 segundos y la ejecución completa, 49 segundos. GitHub publicó `backend-test-results`, configurado para conservar el reporte JUnit XML durante siete días. La inspección del archivo sigue pendiente.
 
-El workflow solo solicita `contents: read`. Las pruebas usan SQLite en memoria y datos ficticios. La CI no ejecuta migraciones ni despliegues. Consulta los [resultados y límites de la validación](PROJECT_STATUS.md#integración-continua-del-backend).
+El workflow solo solicita `contents: read` y fija las acciones mediante SHA completos. Un nuevo envío cancela ejecuciones anteriores del mismo workflow y referencia. Los pushes de ramas distintas y las ejecuciones de pull requests tienen grupos separados. [Dependabot](.github/dependabot.yml) tiene configurada una revisión semanal de las acciones cuando el archivo llegue a la rama predeterminada.
+
+Las pruebas usan SQLite en memoria y datos ficticios. La CI no ejecuta migraciones ni despliegues. Consulta los [resultados y límites de la validación](PROJECT_STATUS.md#integración-continua-del-backend).
 
 ## Entorno de pruebas y PostgreSQL
 

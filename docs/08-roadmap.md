@@ -275,6 +275,10 @@ Actividades:
   - [x] Restaurar las 61 pruebas originales en `41663ca` y confirmar Success con artifact ([#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848)). Consultar las [evidencias y límites de acceso al XML y los logs](../PROJECT_STATUS.md#simulación-controlada-y-recuperación).
 - [ ] Automatizar pruebas del frontend.
 - [ ] Configurar controles de seguridad.
+  - [x] Fijar las tres acciones por SHA completo y conservar permisos mínimos.
+  - [x] Configurar la cancelación por workflow y referencia.
+  - [x] Definir la revisión semanal de GitHub Actions en Dependabot.
+  - [ ] Verificar la primera revisión de Dependabot en la rama predeterminada y la cancelación de ejecuciones solapadas en una misma referencia.
   - [x] Incorporar RLS y revocaciones de privilegios sobre tablas y secuencias en las migraciones del catálogo.
   - [x] Validar manualmente RLS y privilegios de acceso en Supabase (verificación del desarrollador).
   - [ ] Completar la separación de roles de mínimo privilegio.
