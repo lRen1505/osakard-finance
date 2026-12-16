@@ -21,6 +21,7 @@ from backend.app.db.database import Base
 
 if TYPE_CHECKING:
     from backend.app.models.bank import Bank
+    from backend.app.models.card_version import CardVersion
 
 class CreditCard(Base):
 
@@ -96,4 +97,7 @@ class CreditCard(Base):
     )
     bank: Mapped["Bank"] = relationship(
         back_populates="credit_cards",
+    )
+    versions: Mapped[list["CardVersion"]] = relationship(
+        back_populates="card", passive_deletes="all"
     )
