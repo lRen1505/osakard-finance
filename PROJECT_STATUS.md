@@ -8,7 +8,9 @@ El [PR #5](https://github.com/lRen1505/osakard-finance/pull/5) se integró en `d
 
 Antes de revisar una versión pendiente, `FinancialProductService.record_conditions` guarda sus condiciones una sola vez dentro de un punto de restauración. El llamador controla la transacción exterior. Las correcciones requieren otra versión. `DataQualityIssueService` registra, lista y resuelve incidencias internas por ejecución.
 
-El asistente verificó 42 pruebas unitarias y 99 de integración, y repitió las 141 con `-W error`. Pasaron `pip check` y las comprobaciones de SQL PostgreSQL sin conexión. SQLite permitió comprobar integridad, visibilidad y reversión de cargas fallidas. No había PostgreSQL aislado disponible para comprobar permisos, concurrencia y migraciones reales. No se migró Supabase. B2 queda a cargo de la adquisición, verificación y carga de datos reales.
+El asistente verificó 141 pruebas con `-W error` y `pip check`. En PostgreSQL 16.16 local aislado, con esquema inicialmente vacío, ejecutó avance, reversión a base y avance a `c8a4913fe620`. Alembic no detectó diferencias. Se repitieron 47 casos financieros con sesiones transaccionales locales tras sustituir nueve comparaciones de mensajes específicos de SQLite por códigos SQLSTATE o nombres de restricciones. Dos publicaciones simultáneas dejaron solo la versión mayor publicada. Las 13 tablas de negocio quedaron vacías.
+
+Las 14 tablas tenían RLS activo y ninguna política. Los roles simulados `anon`, `authenticated` y un lector sin privilegios carecían de acceso a esas tablas y 12 secuencias. Incluso con permisos transitorios en `alembic_version`, RLS ocultó la fila y rechazó insertar otra. Los permisos transitorios se revirtieron. Ensayo puntual fuera de CI con administrador local para las migraciones y pruebas funcionales. No acredita permisos de producción ni constituye una prueba de carga. No se migró Supabase.
 
 ## Versionado financiero
 
@@ -16,7 +18,7 @@ En `feature/financial-data-versioning` se implementaron las tres tablas de proce
 
 Los servicios internos comparten la sesión de la operación. El llamador abre la transacción y decide el commit o rollback. `DataSourceService.record` registra cada captura independiente. Usar únicamente URLs oficiales públicas sin secretos. `EtlRunService.start` y `finish` registran estados y contadores. `CardVersionService.create_pending` requiere una fuente y admite captura manual sin ejecución ETL. Tras verificar los datos, `review` registra la decisión y `publish` reemplaza la publicación previa sin eliminarla. El pipeline de extracción y la validación de condiciones financieras completas quedan pendientes.
 
-El asistente ejecutó 27 pruebas unitarias y 86 de integración, y repitió la suite completa con `-W error` (113/113). Pasó `pip check`. Se probaron restricciones, visibilidad, fechas, trazabilidad y rollback tras un fallo simulado al publicar. Se generó SQL PostgreSQL de avance y reversión sin conexión. Faltan validar las migraciones, los bloqueos concurrentes y los permisos efectivos en PostgreSQL aislado. No se aplicó la revisión en Supabase.
+El asistente ejecutó 27 pruebas unitarias y 86 de integración, y repitió la suite completa con `-W error` (113/113). Pasó `pip check`. Se probaron restricciones, visibilidad, fechas, trazabilidad y rollback tras un fallo simulado al publicar. Se generó SQL PostgreSQL de avance y reversión sin conexión. No se aplicó la revisión en Supabase.
 
 ## Integración de CreditCard en develop
 
@@ -197,7 +199,7 @@ La publicación del archivo configurado como única entrada del artifact respald
 
 ## Pendientes
 
-Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
+Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Automatizar el ensayo de PostgreSQL aislado.
 
 Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. Cada merge requiere aprobación expresa.
 
