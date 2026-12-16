@@ -1,9 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, union_all
 from sqlalchemy.orm import Session
 
-from backend.app.models import CardVersion, DataSource
+from backend.app.models import (
+    CardFee, CardRequirement, CardReward, DataSource, InterestRate, WaiverRule,
+)
 from backend.app.repositories.card_version_repository import visible_versions
 
 
@@ -17,7 +19,17 @@ class DataSourceRepository:
         return source
 
     def get_public(self, source_id: int, at: datetime) -> DataSource | None:
-        linked = visible_versions(at).where(CardVersion.source_id == DataSource.source_id)
+        visible = visible_versions(at).cte()
+        linked = union_all(
+            select(visible.c.source_id),
+            *(
+                select(model.source_id).join(visible, model.version_id == visible.c.version_id)
+                for model in (InterestRate, CardFee, CardReward, CardRequirement)
+            ),
+            select(WaiverRule.source_id)
+            .join(WaiverRule.fee)
+            .join(visible, CardFee.version_id == visible.c.version_id),
+        )
         return self.db.scalar(
-            select(DataSource).where(DataSource.source_id == source_id, linked.exists())
+            select(DataSource).where(DataSource.source_id == source_id, DataSource.source_id.in_(linked))
         )
