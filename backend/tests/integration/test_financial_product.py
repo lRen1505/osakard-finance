@@ -126,9 +126,11 @@ def test_inactive_category(client, product, version, snapshot, db_session):
         product.record_conditions(version.version_id, snapshot)
 
 
-@pytest.mark.parametrize("low,high", [(2, 1), (-1, 1), (None, -1)])
-def test_database_rate_check(db_session, version, low, high):
-    with pytest.raises(IntegrityError, match="CHECK"):
+@pytest.mark.parametrize("low,high,field", [
+    (2, 1, "range"), (-1, 1, "min_rate"), (None, -1, "max_rate"),
+])
+def test_database_rate_check(db_session, version, low, high, field):
+    with pytest.raises(IntegrityError, match=f"ck_interest_rates_{field}"):
         with db_session.begin_nested():
             db_session.add(InterestRate(
                 version_id=version.version_id, source_id=1, rate_type="TEA",
