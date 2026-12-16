@@ -120,6 +120,8 @@ Actividades:
 - [x] Crear la estructura del repositorio.
 - [x] Configurar PostgreSQL y Supabase.
 - [ ] Implementar modelos relacionales.
+  - [x] Modelar fuentes, ejecuciones ETL y versiones con historial y publicación única. Generar y verificar SQL de Alembic sin conexión.
+  - [ ] Ensayar la revisión `b9e240cde817`, la concurrencia y los permisos en PostgreSQL aislado.
   - [x] Relacionar `Bank` y `CreditCard` en ambos sentidos y garantizar la unicidad de `(bank_id, slug)`.
   - [x] Centralizar el registro de modelos en Alembic y crear la migración de `credit_cards`.
   - [x] Ejecutar pruebas manuales de integridad en Supabase y comprobar la ausencia de registros de prueba (verificación del desarrollador).
@@ -182,6 +184,7 @@ Actividades del backend:
 
 - [x] Configurar FastAPI.
 - [x] Implementar endpoints bancarios.
+- [x] Consultar la versión publicada y su fuente con filtros de visibilidad y vigencia.
 - [x] Implementar endpoints de tarjetas.
   - [x] Validar identificadores positivos con `Query` para el filtro opcional `bank_id` y `Path` para `card_id`.
   - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
@@ -229,7 +232,7 @@ Actividades del backend:
 
   - [x] Verificar unicidad por banco, integridad referencial y rollback en SQLite.
 
-La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 61 pruebas: 9 unitarias y 52 de integración, incluidas 10 de seguridad y aislamiento. Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento y la medición de cobertura.
+La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. El bloque de versionado añade 52 casos y eleva el total a 113 pruebas (27 unitarias y 86 de integración). Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento y la medición de cobertura.
 
 Actividades del frontend:
 

@@ -2,6 +2,14 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## Versionado financiero
+
+En `feature/financial-data-versioning` se implementaron las tres tablas de procedencia y versiones del [diccionario](docs/07-modelo-de-datos.md), con modelos, esquemas, repositorios, servicios y dos consultas públicas. El catálogo existente sigue disponible aunque todavía no haya versiones publicadas.
+
+Los servicios internos comparten la sesión de la operación. El llamador abre la transacción y decide el commit o rollback. `DataSourceService.record` registra cada captura independiente. Usar únicamente URLs oficiales públicas sin secretos. `EtlRunService.start` y `finish` registran estados y contadores. `CardVersionService.create_pending` requiere una fuente y admite captura manual sin ejecución ETL. Tras verificar los datos, `review` registra la decisión y `publish` reemplaza la publicación previa sin eliminarla. El pipeline de extracción y la validación de condiciones financieras completas quedan pendientes.
+
+El asistente ejecutó 27 pruebas unitarias y 86 de integración, y repitió la suite completa con `-W error` (113/113). Pasó `pip check`. Se probaron restricciones, visibilidad, fechas, trazabilidad y rollback tras un fallo simulado al publicar. Se generó SQL PostgreSQL de avance y reversión sin conexión. Faltan validar las migraciones, los bloqueos concurrentes y los permisos efectivos en PostgreSQL aislado. No se aplicó la revisión en Supabase.
+
 ## Integración de CreditCard en develop
 
 El [PR #3](https://github.com/lRen1505/osakard-finance/pull/3) incorporó 53 commits de `feature/credit-card-model` mediante el [merge 904b7f0](https://github.com/lRen1505/osakard-finance/commit/904b7f0f82cb6fcd12e0bc424f56b026164d7751). El árbol resultante coincidió con el de `3fdd54a`. Tras sincronizar `develop` por fast-forward, el asistente verificó 61/61 pruebas locales con `-W error`, `pip check` y `git diff --check`. [Backend CI](https://github.com/lRen1505/osakard-finance/actions/runs/49717960548) terminó en Success en 38 segundos y publicó un artifact. `main` permaneció en `aa6fd2b`.
@@ -96,7 +104,7 @@ Antes de la colección, [conftest.py](backend/tests/conftest.py) detecta la impo
 
 | Fixture | Alcance | Responsabilidad |
 |---|---|---|
-| `test_engine` | Sesión | Crea las tablas de bancos y tarjetas con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
+| `test_engine` | Sesión | Crea bancos, tarjetas, fuentes, ejecuciones y versiones con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
 | `db_session` | Función | Abre una transacción externa con puntos de guardado, cierra la sesión y revierte los datos incluso si la sesión hizo commit. |
 | `client` | Función | Sustituye `get_db` por la sesión de prueba, cierra TestClient y restaura los overrides previos. |
 
@@ -183,6 +191,6 @@ La publicación del archivo configurado como única entrada del artifact respald
 
 Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
 
-Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. La creación del PR y el merge requieren aprobación.
+Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. Cada merge requiere aprobación expresa.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.

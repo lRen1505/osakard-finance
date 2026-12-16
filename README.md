@@ -81,6 +81,17 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Versiones financieras y fuentes
+
+| Consulta pública | Resultado |
+|---|---|
+| `GET /api/v1/credit-cards/{card_id}/versions/current` | Versión publicada con su fuente, fechas oficiales y momentos de observación y publicación. |
+| `GET /api/v1/data-sources/{source_id}` | Evidencia vinculada a una versión visible, con entidad, URL y fecha de consulta. |
+
+Ambas consultas requieren IDs entre 1 y 9223372036854775807. Devuelven 422 para IDs inválidos y 404 cuando no hay publicación visible. Una tarjeta del catálogo puede carecer de versión. Los límites de vigencia conocidos son inclusivos en Perú. Un valor `null` indica una fecha desconocida. Las notas y ejecuciones ETL son internas.
+
+Estas consultas requieren el esquema de la [revisión b9e240cde817](backend/migrations/versions/b9e240cde817_financial_data_versioning.py). La aplicación remota queda pendiente de autorización. Las pruebas locales usan datos ficticios y no requieren migrar Supabase.
+
 ## Integración continua del backend
 
 El [PR #3](https://github.com/lRen1505/osakard-finance/pull/3) integró el catálogo de tarjetas en `develop` mediante `904b7f0`. Pasaron las 61 pruebas locales y [Backend CI en develop](https://github.com/lRen1505/osakard-finance/actions/runs/49717960548). El [Ruleset de main y develop](https://github.com/lRen1505/osakard-finance/rules/29635945) exige un PR actualizado con la rama de destino y el control `Backend Tests` satisfactorio.

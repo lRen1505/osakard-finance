@@ -127,6 +127,8 @@ erDiagram
         date effective_from
         date effective_to
         timestamp observed_at
+        timestamp published_at
+        timestamp superseded_at
         varchar validation_status
     }
 
@@ -682,6 +684,12 @@ dentro de una misma transacción de base de datos.
 
 La versión anterior no deberá eliminarse.
 
+### Publicación en el MVP
+
+El servicio interno publica únicamente versiones validadas, con número positivo y superior al de la publicación que reemplazan. Bloquea la tarjeta en PostgreSQL para serializar publicaciones. Dentro de un punto de guardado marca la versión previa como `superseded`, libera su posición en el índice único parcial y publica la siguiente con la misma marca temporal. Un fallo revierte ambas escrituras. La transacción exterior permanece bajo control del llamador.
+
+El acceso público exige banco y tarjeta activos, estado `published`, publicación no futura y ausencia de reemplazo. Las fechas oficiales conocidas se comparan con el día de Lima, incluidos ambos extremos. Una fecha desconocida no restringe el intervalo. La observación y la consulta de la fuente se muestran por separado. La API excluye notas, hash y metadatos de ejecución.
+
 ## 10. Flujo de actualización
 
 ```mermaid
@@ -798,6 +806,8 @@ tablas internas sin una configuración
 de permisos y seguridad apropiada.
 
 ### Controles implementados en las migraciones
+
+La revisión `b9e240cde817`, posterior a `4cc94c6387c0`, crea `data_sources`, `etl_runs` y `card_versions`. Define índices de consulta, unicidad por tarjeta y número, el índice parcial de publicación y los índices de las claves de fuente y ejecución. Habilita RLS y revoca permisos de tablas y secuencias a `PUBLIC`, `anon` y `authenticated`. Presupone el esquema `public` y esos roles. Su reversión elimina las tres tablas y su historial en orden inverso de dependencia. Requiere respaldo y autorización antes de aplicarse en una base real.
 
 La revisión `54a50b01ad55` crea `credit_cards` y habilita RLS. La revisión `4cc94c6387c0` habilita RLS en `banks` y `alembic_version`. Ambas revocan los privilegios de tabla de `PUBLIC`, `anon` y `authenticated` sobre sus respectivas tablas. La tercera revisión también revoca los privilegios de esos destinatarios sobre `banks_bank_id_seq` y `credit_cards_card_id_seq`.
 
