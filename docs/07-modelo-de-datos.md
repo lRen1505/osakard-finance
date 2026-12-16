@@ -807,6 +807,10 @@ de permisos y seguridad apropiada.
 
 ### Controles implementados en las migraciones
 
+La revisión `c8a4913fe620` sigue a `b9e240cde817`. Agrega ocho tablas con claves foráneas, índices y controles de integridad. Activa RLS y revoca privilegios a `PUBLIC`, `anon` y `authenticated` sobre esas tablas y siete secuencias. La tabla puente `reward_categories` usa clave primaria compuesta. La reversión elimina las ocho tablas con sus datos y requiere respaldo y autorización en un entorno real.
+
+En B1 la membresía anual se registra en `card_fees` como `annual_membership`. Cada exoneración conserva su propia fuente. Los importes admiten PEN o USD cuando se conoce la moneda. Se distingue cero de un dato ausente. El servicio asocia recompensas con categorías activas y conserva las asociaciones históricas. Las incidencias pasan de `open` a `resolved` con una fecha de resolución igual o posterior a la detección.
+
 La revisión `b9e240cde817`, posterior a `4cc94c6387c0`, crea `data_sources`, `etl_runs` y `card_versions`. Define índices de consulta, unicidad por tarjeta y número, el índice parcial de publicación y los índices de las claves de fuente y ejecución. Habilita RLS y revoca permisos de tablas y secuencias a `PUBLIC`, `anon` y `authenticated`. Presupone el esquema `public` y esos roles. Su reversión elimina las tres tablas y su historial en orden inverso de dependencia. Requiere respaldo y autorización antes de aplicarse en una base real.
 
 La revisión `54a50b01ad55` crea `credit_cards` y habilita RLS. La revisión `4cc94c6387c0` habilita RLS en `banks` y `alembic_version`. Ambas revocan los privilegios de tabla de `PUBLIC`, `anon` y `authenticated` sobre sus respectivas tablas. La tercera revisión también revoca los privilegios de esos destinatarios sobre `banks_bank_id_seq` y `credit_cards_card_id_seq`.

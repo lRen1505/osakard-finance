@@ -87,10 +87,12 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 |---|---|
 | `GET /api/v1/credit-cards/{card_id}/versions/current` | Versión publicada con su fuente, fechas oficiales y momentos de observación y publicación. |
 | `GET /api/v1/data-sources/{source_id}` | Evidencia vinculada a una versión visible, con entidad, URL y fecha de consulta. |
+| `GET /api/v1/credit-cards/{card_id}/financial-conditions` | Versión vigente con tasas, comisiones, membresías y exoneraciones, recompensas por categoría, requisitos y fuentes por condición. |
+| `GET /api/v1/spending-categories/` | Categorías activas ordenadas por nombre. Sin categorías devuelve una lista vacía. |
 
-Ambas consultas requieren IDs entre 1 y 9223372036854775807. Devuelven 422 para IDs inválidos y 404 cuando no hay publicación visible. Una tarjeta del catálogo puede carecer de versión. Los límites de vigencia conocidos son inclusivos en Perú. Un valor `null` indica una fecha desconocida. Las notas y ejecuciones ETL son internas.
+Las rutas con identificador aceptan valores entre 1 y 9223372036854775807. Devuelven 422 para IDs inválidos y 404 cuando no hay publicación visible. Los límites de vigencia conocidos son inclusivos en Perú. Los decimales se devuelven como cadenas. Un valor `null` indica un dato desconocido. Una lista vacía de comisiones no permite afirmar que la tarjeta sea gratuita. Las notas, ejecuciones e incidencias ETL son internas.
 
-Estas consultas requieren el esquema de la [revisión b9e240cde817](backend/migrations/versions/b9e240cde817_financial_data_versioning.py). La aplicación remota queda pendiente de autorización. Las pruebas locales usan datos ficticios y no requieren migrar Supabase.
+El esquema completo requiere la [revisión de versiones](backend/migrations/versions/b9e240cde817_financial_data_versioning.py) seguida de la [revisión de condiciones](backend/migrations/versions/c8a4913fe620_financial_product_model.py). La aplicación remota queda pendiente de autorización. Las pruebas locales usan datos ficticios y no requieren migrar Supabase.
 
 ## Integración continua del backend
 

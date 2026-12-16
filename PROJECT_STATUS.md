@@ -2,6 +2,14 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B1 · Modelo financiero
+
+El [PR #5](https://github.com/lRen1505/osakard-finance/pull/5) se integró en `develop` mediante `ddbe5e2`. Sobre esa base, `feature/financial-product-model` añade ocho tablas y dos consultas públicas para condiciones vigentes y categorías activas. La consulta de fuentes incluye evidencia secundaria solo mientras respalde una publicación visible.
+
+Antes de revisar una versión pendiente, `FinancialProductService.record_conditions` guarda sus condiciones una sola vez dentro de un punto de restauración. El llamador controla la transacción exterior. Las correcciones requieren otra versión. `DataQualityIssueService` registra, lista y resuelve incidencias internas por ejecución.
+
+El asistente verificó 42 pruebas unitarias y 99 de integración, y repitió las 141 con `-W error`. Pasaron `pip check` y las comprobaciones de SQL PostgreSQL sin conexión. SQLite permitió comprobar integridad, visibilidad y reversión de cargas fallidas. No había PostgreSQL aislado disponible para comprobar permisos, concurrencia y migraciones reales. No se migró Supabase. B2 queda a cargo de la adquisición, verificación y carga de datos reales.
+
 ## Versionado financiero
 
 En `feature/financial-data-versioning` se implementaron las tres tablas de procedencia y versiones del [diccionario](docs/07-modelo-de-datos.md), con modelos, esquemas, repositorios, servicios y dos consultas públicas. El catálogo existente sigue disponible aunque todavía no haya versiones publicadas.
@@ -104,7 +112,7 @@ Antes de la colección, [conftest.py](backend/tests/conftest.py) detecta la impo
 
 | Fixture | Alcance | Responsabilidad |
 |---|---|---|
-| `test_engine` | Sesión | Crea bancos, tarjetas, fuentes, ejecuciones y versiones con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
+| `test_engine` | Sesión | Crea las 13 tablas del modelo en SQLite con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
 | `db_session` | Función | Abre una transacción externa con puntos de guardado, cierra la sesión y revierte los datos incluso si la sesión hizo commit. |
 | `client` | Función | Sustituye `get_db` por la sesión de prueba, cierra TestClient y restaura los overrides previos. |
 
