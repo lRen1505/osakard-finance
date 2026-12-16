@@ -44,8 +44,19 @@ desarrollo ágil e incremental, incorporando
 prácticas de Scrum y Kanban adaptadas a
 un proyecto individual.
 
-Las actividades se organizarán mediante
-sprints semanales.
+Las fases originales se conservan como referencia. El MVP se ejecuta en siete bloques, con una rama desde `develop` y un PR por bloque. Una autorización cubre implementación, pruebas, correcciones, documentación y publicación del PR. Cada bloque debe pasar CI. El desarrollador autoriza por separado el merge, las migraciones remotas, las escrituras reales y otras operaciones críticas.
+
+| Bloque | Criterio de aceptación | Jornadas estimadas |
+|---|---|---|
+| B1 Modelo financiero | Condiciones por versión, categorías, fuentes e incidencias con relaciones y restricciones probadas. | 2–3 |
+| B2 Datos y ETL | Catálogo trazable de cinco bancos, meta de 25 tarjetas verificables, carga reproducible, validación y administración restringida. | 4–7 |
+| B3 Catálogo y comparación | Buscar, filtrar y comparar hasta tres tarjetas vigentes, indicando datos desconocidos. | 2–3 |
+| B4 Motor financiero | Simular el resultado anual para pago total y validar todos los casos financieros aprobados. | 2–4 |
+| B5 Recomendación | Hasta tres alternativas explicables con perfil temporal y abstención ante datos insuficientes. | 2–3 |
+| B6 Frontend | Recorrido responsive y accesible de catálogo, comparación, cuestionario, resultados y simulación. | 4–6 |
+| B7 Producción | PostgreSQL, RLS, permisos, rendimiento, usabilidad, CI de frontend y despliegue HTTPS gratuito verificados. | 3–5 |
+
+Los sprints semanales permiten revisar el avance sin fragmentar la autorización de un bloque.
 
 Cada sprint contará con:
 
