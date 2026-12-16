@@ -209,8 +209,8 @@ Actividades del backend:
   - [x] Implementar el listado y la consulta por ID en `CreditCardService`.
   - [x] Verificar manualmente los seis casos del servicio de tarjetas (pruebas del desarrollador).
   - [x] Automatizar las pruebas unitarias del servicio de tarjetas.
-- [ ] Implementar filtros y búsquedas.
-- [ ] Implementar comparaciones.
+- [x] B3. Buscar por nombre y filtrar por banco, beneficio, membresía e importe fijo conocido con moneda y paginación.
+- [x] B3. Consultar detalle financiero y comparar dos o tres tarjetas publicadas con fuentes, vigencia y advertencias en la API.
 - [ ] Implementar recomendaciones.
 - [ ] Implementar simulaciones.
 - [ ] Gestionar errores de la API.

@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B3 · Catálogo y comparación
+
+El [PR #7](https://github.com/lRen1505/osakard-finance/pull/7) integró B2 en `develop` mediante `0c7561f`. En `feature/card-comparison` se implementaron las consultas de catálogo y detalle financiero y la comparación de dos o tres publicaciones visibles. Las 25 observaciones de B2 siguen pendientes de revisión. B3 no activa tarjetas ni aprueba versiones.
+
+El asistente verificó 211 pruebas con advertencias como errores y `pip check`. Los 49 casos nuevos incluyen 16 unitarios y 33 de integración. Los 33 de integración se repitieron en PostgreSQL 16 local con datos ficticios y rollback, y las 13 tablas de negocio quedaron vacías. No hubo migraciones ni cambios de infraestructura. La interfaz de usuario corresponde a B6.
+
 ## B2 · Recopilación y ETL
 
 El [PR #6](https://github.com/lRen1505/osakard-finance/pull/6) integró B1 en `develop` mediante `3302a9f`. Sobre ese merge se implementó el [ETL de B2](docs/09-banking-etl.md). La captura manual contiene 25 tarjetas de cinco bancos, 25 membresías y 16 umbrales de consumo. La validación del lote no encontró duplicados ni rechazos. Las condiciones quedan pendientes de revisión documental y no se publicaron en la API de producción.
