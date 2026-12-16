@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from backend.app.api.v1.banks import router as banks_router
+from backend.app.api.v1.catalog import router as catalog_router
 from backend.app.api.v1.credit_cards import router as credit_cards_router
 from backend.app.api.v1.financial_data import router as financial_data_router
 from backend.app.schemas.health import HealthResponse
@@ -14,6 +15,7 @@ app = FastAPI(
     version="0.1.0",
     openapi_tags=[
         {"name": "Banks", "description": "Browse active banks."},
+        {"name": "Catalog", "description": "Search and compare published financial conditions."},
         {"name": "Credit Cards", "description": "Browse active cards from active banks."},
         {"name": "Health", "description": "Check API availability."},
         {"name": "Financial data", "description": "Published versions and sources."},
@@ -22,6 +24,7 @@ app = FastAPI(
 
 
 # Register routers
+app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(financial_data_router, prefix="/api/v1")
 app.include_router(
     banks_router,

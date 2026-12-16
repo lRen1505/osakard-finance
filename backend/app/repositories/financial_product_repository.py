@@ -14,11 +14,11 @@ class FinancialProductRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def current(self, card_id: int, at: datetime) -> CardVersion | None:
+    @staticmethod
+    def conditions_query(at: datetime):
         # Load collections separately to avoid multiplying fees, rates and rewards.
-        statement = (
+        return (
             visible_versions(at)
-            .where(CardVersion.card_id == card_id)
             .options(
                 joinedload(CardVersion.source),
                 selectinload(CardVersion.rates).joinedload(InterestRate.source),
@@ -32,6 +32,9 @@ class FinancialProductRepository:
             )
             .execution_options(populate_existing=True)
         )
+
+    def current(self, card_id: int, at: datetime) -> CardVersion | None:
+        statement = self.conditions_query(at).where(CardVersion.card_id == card_id)
         return self.db.scalars(statement).one_or_none()
 
     def active_categories(self, ids: set[int] | None = None) -> list[SpendingCategory]:
