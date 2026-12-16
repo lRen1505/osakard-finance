@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B2 · Recopilación y ETL
+
+El [PR #6](https://github.com/lRen1505/osakard-finance/pull/6) integró B1 en `develop` mediante `3302a9f`. Sobre ese merge se implementó el [ETL de B2](docs/09-banking-etl.md). La captura manual contiene 25 tarjetas de cinco bancos, 25 membresías y 16 umbrales de consumo. La validación del lote no encontró duplicados ni rechazos. Las condiciones quedan pendientes de revisión documental y no se publicaron en la API de producción.
+
+Pasaron 162 pruebas con advertencias como errores y `pip check`. Los siete casos de integración de B2 también pasaron en PostgreSQL 16.16 local con reversión por prueba. Se verificó que las 13 tablas de negocio quedaron vacías. No se instaló infraestructura ni se escribió en Supabase.
+
 ## B1 · Modelo financiero
 
 El [PR #5](https://github.com/lRen1505/osakard-finance/pull/5) se integró en `develop` mediante `ddbe5e2`. Sobre esa base, `feature/financial-product-model` añade ocho tablas y dos consultas públicas para condiciones vigentes y categorías activas. La consulta de fuentes incluye evidencia secundaria solo mientras respalde una publicación visible.

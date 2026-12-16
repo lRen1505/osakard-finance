@@ -81,6 +81,10 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Catálogo bancario
+
+El [ETL de B2](docs/09-banking-etl.md) valida un lote de 25 tarjetas de cinco bancos. Ejecuta `python -m pipelines.catalog` desde la raíz para revisarlo sin conexión. Las observaciones de membresías y exoneraciones requieren revisión humana antes de su publicación. Las pruebas de carga usan bases aisladas.
+
 ## Versiones financieras y fuentes
 
 | Consulta pública | Resultado |
