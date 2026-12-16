@@ -19,6 +19,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 
 if TYPE_CHECKING:
+    from backend.app.models.interest_rate import InterestRate
+    from backend.app.models.card_fee import CardFee
+    from backend.app.models.card_reward import CardReward
+    from backend.app.models.card_requirement import CardRequirement
     from backend.app.models.credit_card import CreditCard
     from backend.app.models.data_source import DataSource
     from backend.app.models.etl_run import EtlRun
@@ -81,3 +85,16 @@ class CardVersion(Base):
     card: Mapped["CreditCard"] = relationship(back_populates="versions")
     source: Mapped["DataSource"] = relationship(back_populates="versions")
     etl_run: Mapped["EtlRun | None"] = relationship(back_populates="versions")
+
+    rates: Mapped[list["InterestRate"]] = relationship(
+        back_populates="version", passive_deletes="all", order_by="InterestRate.rate_id"
+    )
+    fees: Mapped[list["CardFee"]] = relationship(
+        back_populates="version", passive_deletes="all", order_by="CardFee.fee_id"
+    )
+    rewards: Mapped[list["CardReward"]] = relationship(
+        back_populates="version", passive_deletes="all", order_by="CardReward.reward_id"
+    )
+    requirements: Mapped[list["CardRequirement"]] = relationship(
+        back_populates="version", passive_deletes="all", order_by="CardRequirement.requirement_id"
+    )

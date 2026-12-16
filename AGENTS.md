@@ -12,6 +12,9 @@ El proyecto sigue un desarrollo acelerado orientado al MVP. El desarrollador apr
 
 ## Flujo de trabajo
 
+- Seguir los siete bloques de la sección 3 de `docs/08-roadmap.md` (B1 a B7). Una autorización por bloque cubre implementación, pruebas, correcciones, documentación, commits, push y creación del PR. Evitar solicitar aprobaciones por archivo o tarea menor.
+- Verificar los criterios de aceptación y CI antes de proponer la integración. Distinguir lo probado en aislamiento de las validaciones pendientes en entornos reales. Los merges, las migraciones remotas, las escrituras en bases reales y las operaciones críticas, incluido el despliegue público, requieren autorización independiente.
+
 - Antes de editar, revisar la rama, el estado de Git, los archivos afectados y su documentación. Partir de la implementación existente y preservar las funcionalidades salvo autorización expresa.
 - Usar `docs/` como fuente de verdad del diseño. Consultar los requerimientos, el alcance del MVP, la arquitectura, el modelo de datos y el roadmap según la tarea. Contrastar el diseño con el código e informar las diferencias.
 - Trabajar por etapas. Al cerrar cada etapa, explicar en español qué cambió, por qué y cómo se verificó. Distinguir las pruebas ejecutadas de las pendientes y esperar aprobación para iniciar la siguiente etapa.

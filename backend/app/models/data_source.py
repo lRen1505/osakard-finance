@@ -18,6 +18,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 
 if TYPE_CHECKING:
+    from backend.app.models.interest_rate import InterestRate
+    from backend.app.models.card_fee import CardFee
+    from backend.app.models.card_reward import CardReward
+    from backend.app.models.card_requirement import CardRequirement
+    from backend.app.models.waiver_rule import WaiverRule
     from backend.app.models.card_version import CardVersion
 
 
@@ -58,4 +63,20 @@ class DataSource(Base):
 
     versions: Mapped[list["CardVersion"]] = relationship(
         back_populates="source", passive_deletes="all"
+    )
+
+    rates: Mapped[list["InterestRate"]] = relationship(
+        back_populates="source", passive_deletes="all", order_by="InterestRate.rate_id"
+    )
+    fees: Mapped[list["CardFee"]] = relationship(
+        back_populates="source", passive_deletes="all", order_by="CardFee.fee_id"
+    )
+    rewards: Mapped[list["CardReward"]] = relationship(
+        back_populates="source", passive_deletes="all", order_by="CardReward.reward_id"
+    )
+    requirements: Mapped[list["CardRequirement"]] = relationship(
+        back_populates="source", passive_deletes="all", order_by="CardRequirement.requirement_id"
+    )
+    waivers: Mapped[list["WaiverRule"]] = relationship(
+        back_populates="source", passive_deletes="all", order_by="WaiverRule.waiver_id"
     )

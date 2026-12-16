@@ -184,8 +184,14 @@ def test_database_version_constraints(db_session, published, invalid, error):
     values = dict(card_id=1, source_id=published.source_id, observed_at=OBSERVED,
                   version_number=2, validation_status="pending")
     db_session.add(CardVersion(**(values | invalid)))
-    with pytest.raises(IntegrityError, match=error):
+    with pytest.raises(IntegrityError) as caught:
         db_session.flush()
+    original = caught.value.orig
+    states = {"UNIQUE": "23505", "NOT NULL": "23502", "FOREIGN KEY": "23503"}
+    if hasattr(original, "sqlstate") and error in states:
+        assert original.sqlstate == states[error]
+    else:
+        assert error in str(original)
 
 
 @pytest.mark.parametrize("status", ["success", "failed", "partial_success"])

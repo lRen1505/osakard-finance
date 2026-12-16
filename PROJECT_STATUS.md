@@ -2,13 +2,23 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B1 · Modelo financiero
+
+El [PR #5](https://github.com/lRen1505/osakard-finance/pull/5) se integró en `develop` mediante `ddbe5e2`. Sobre esa base, `feature/financial-product-model` añade ocho tablas y dos consultas públicas para condiciones vigentes y categorías activas. La consulta de fuentes incluye evidencia secundaria solo mientras respalde una publicación visible.
+
+Antes de revisar una versión pendiente, `FinancialProductService.record_conditions` guarda sus condiciones una sola vez dentro de un punto de restauración. El llamador controla la transacción exterior. Las correcciones requieren otra versión. `DataQualityIssueService` registra, lista y resuelve incidencias internas por ejecución.
+
+El asistente verificó 141 pruebas con `-W error` y `pip check`. En PostgreSQL 16.16 local aislado, con esquema inicialmente vacío, ejecutó avance, reversión a base y avance a `c8a4913fe620`. Alembic no detectó diferencias. Se repitieron 47 casos financieros con sesiones transaccionales locales tras sustituir nueve comparaciones de mensajes específicos de SQLite por códigos SQLSTATE o nombres de restricciones. Dos publicaciones simultáneas dejaron solo la versión mayor publicada. Las 13 tablas de negocio quedaron vacías.
+
+Las 14 tablas tenían RLS activo y ninguna política. Los roles simulados `anon`, `authenticated` y un lector sin privilegios carecían de acceso a esas tablas y 12 secuencias. Incluso con permisos transitorios en `alembic_version`, RLS ocultó la fila y rechazó insertar otra. Los permisos transitorios se revirtieron. Ensayo puntual fuera de CI con administrador local para las migraciones y pruebas funcionales. No acredita permisos de producción ni constituye una prueba de carga. No se migró Supabase.
+
 ## Versionado financiero
 
 En `feature/financial-data-versioning` se implementaron las tres tablas de procedencia y versiones del [diccionario](docs/07-modelo-de-datos.md), con modelos, esquemas, repositorios, servicios y dos consultas públicas. El catálogo existente sigue disponible aunque todavía no haya versiones publicadas.
 
 Los servicios internos comparten la sesión de la operación. El llamador abre la transacción y decide el commit o rollback. `DataSourceService.record` registra cada captura independiente. Usar únicamente URLs oficiales públicas sin secretos. `EtlRunService.start` y `finish` registran estados y contadores. `CardVersionService.create_pending` requiere una fuente y admite captura manual sin ejecución ETL. Tras verificar los datos, `review` registra la decisión y `publish` reemplaza la publicación previa sin eliminarla. El pipeline de extracción y la validación de condiciones financieras completas quedan pendientes.
 
-El asistente ejecutó 27 pruebas unitarias y 86 de integración, y repitió la suite completa con `-W error` (113/113). Pasó `pip check`. Se probaron restricciones, visibilidad, fechas, trazabilidad y rollback tras un fallo simulado al publicar. Se generó SQL PostgreSQL de avance y reversión sin conexión. Faltan validar las migraciones, los bloqueos concurrentes y los permisos efectivos en PostgreSQL aislado. No se aplicó la revisión en Supabase.
+El asistente ejecutó 27 pruebas unitarias y 86 de integración, y repitió la suite completa con `-W error` (113/113). Pasó `pip check`. Se probaron restricciones, visibilidad, fechas, trazabilidad y rollback tras un fallo simulado al publicar. Se generó SQL PostgreSQL de avance y reversión sin conexión. No se aplicó la revisión en Supabase.
 
 ## Integración de CreditCard en develop
 
@@ -104,7 +114,7 @@ Antes de la colección, [conftest.py](backend/tests/conftest.py) detecta la impo
 
 | Fixture | Alcance | Responsabilidad |
 |---|---|---|
-| `test_engine` | Sesión | Crea bancos, tarjetas, fuentes, ejecuciones y versiones con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
+| `test_engine` | Sesión | Crea las 13 tablas del modelo en SQLite con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
 | `db_session` | Función | Abre una transacción externa con puntos de guardado, cierra la sesión y revierte los datos incluso si la sesión hizo commit. |
 | `client` | Función | Sustituye `get_db` por la sesión de prueba, cierra TestClient y restaura los overrides previos. |
 
@@ -189,7 +199,7 @@ La publicación del archivo configurado como única entrada del artifact respald
 
 ## Pendientes
 
-Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
+Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Automatizar el ensayo de PostgreSQL aislado.
 
 Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. Cada merge requiere aprobación expresa.
 

@@ -80,10 +80,9 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.fixture(scope="session")
 def test_engine() -> Engine:
     from backend.app.db.database import Base, engine
-    from backend.app.models import Bank, CardVersion, CreditCard, DataSource, EtlRun
+    import backend.app.models  # Register all mappings after isolation is active.
 
-    models = (Bank, CreditCard, DataSource, EtlRun, CardVersion)
-    Base.metadata.create_all(engine, tables=[model.__table__ for model in models])
+    Base.metadata.create_all(engine)
     return engine
 
 
