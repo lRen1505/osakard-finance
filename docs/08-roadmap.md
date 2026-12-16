@@ -141,14 +141,15 @@ Actividades:
 - [x] Configurar SQLAlchemy.
 - [x] Configurar Alembic.
 - [x] Crear migraciones iniciales.
-- [ ] Investigar fuentes bancarias.
-- [ ] Definir el formato de recopilación.
-- [ ] Recopilar información de tarjetas.
-- [ ] Implementar procesos de transformación.
-- [ ] Implementar validaciones de datos.
-- [ ] Implementar procesos de carga.
-- [ ] Registrar fuentes y fechas.
-- [ ] Ejecutar pruebas de calidad de datos.
+- [x] Investigar fuentes bancarias de cinco entidades.
+- [x] Definir el [formato de recopilación de B2](09-banking-etl.md).
+- [x] Recopilar información de 25 tarjetas y sus membresías.
+- [x] Implementar normalización y deduplicación.
+- [x] Validar datos y registrar incidencias.
+- [x] Probar carga transaccional y revisión interna en aislamiento.
+- [x] Registrar fuentes, localizadores y fechas de consulta.
+- [x] Ejecutar pruebas de calidad de datos y recarga.
+- [ ] Contrastar vigencia y condiciones completas antes de publicar. Completar tasas, seguros, requisitos y beneficios para comparar costos.
 
 Entregables:
 
