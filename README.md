@@ -8,7 +8,7 @@
 Plataforma inteligente de recomendación y análisis de productos financieros.
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-[![Backend CI en feature/credit-card-model](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml/badge.svg?branch=feature%2Fcredit-card-model)](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml?query=branch%3Afeature%2Fcredit-card-model)
+[![Backend CI en develop](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml/badge.svg?branch=develop)](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml?query=branch%3Adevelop)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react)
 ![AWS](https://img.shields.io/badge/AWS-232F3E?logo=amazonwebservices)
@@ -82,6 +82,8 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 
 
 ## Integración continua del backend
+
+El [PR #3](https://github.com/lRen1505/osakard-finance/pull/3) integró el catálogo de tarjetas en `develop` mediante `904b7f0`. Pasaron las 61 pruebas locales y [Backend CI en develop](https://github.com/lRen1505/osakard-finance/actions/runs/49717960548). El [Ruleset de main y develop](https://github.com/lRen1505/osakard-finance/rules/29635945) exige un PR actualizado con la rama de destino y el control `Backend Tests` satisfactorio.
 
 [Backend CI](.github/workflows/backend-ci.yml) se ejecuta en GitHub Actions con cada push a `main`, `develop` o `feature/**` y en pull requests hacia `main` o `develop`. El job instala las dependencias en Ubuntu 24.04 con Python 3.11, ejecuta `pip check` y corre las pruebas unitarias, las de integración y la suite completa con las advertencias tratadas como errores.
 

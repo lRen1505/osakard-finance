@@ -266,6 +266,7 @@ Actividades:
 - [ ] Configurar Docker para desarrollo local.
 - [x] Configurar variables de entorno.
 - [x] Configurar GitHub Actions para el backend con permisos de lectura y pruebas aisladas en SQLite.
+  - [x] Integrar CreditCard en `develop` mediante el [PR #3](https://github.com/lRen1505/osakard-finance/pull/3) y verificar `904b7f0` con 61 pruebas locales, `pip check` y [Backend CI](https://github.com/lRen1505/osakard-finance/actions/runs/49717960548).
   - [x] Activar CI en push a `main`, `develop` y `feature/**` y en pull requests hacia `main` y `develop`.
   - [x] Validar la instalación limpia y `pip check` en Ubuntu 24.04 con Python 3.11.
 - [x] Automatizar pruebas del backend. [Backend CI #1](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712) pasó 9/9 unitarias, 52/52 de integración y 61/61 en la suite completa.
@@ -275,6 +276,7 @@ Actividades:
   - [x] Restaurar las 61 pruebas originales en `41663ca` y confirmar Success con artifact ([#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848)). Consultar las [evidencias y límites de acceso al XML y los logs](../PROJECT_STATUS.md#simulación-controlada-y-recuperación).
 - [ ] Automatizar pruebas del frontend.
 - [ ] Configurar controles de seguridad.
+  - [x] Verificar el [Ruleset de main y develop](https://github.com/lRen1505/osakard-finance/rules/29635945) con PR obligatorio, rama actualizada y `Backend Tests` requerido.
   - [x] Fijar las tres acciones por SHA completo y conservar permisos mínimos.
   - [x] Configurar la cancelación por workflow y referencia.
   - [x] Definir la revisión semanal de GitHub Actions en Dependabot.

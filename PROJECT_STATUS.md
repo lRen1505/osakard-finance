@@ -1,6 +1,12 @@
 # Estado de Osakard Finance
 
-Actualización del 15 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
+La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
+
+## Integración de CreditCard en develop
+
+El [PR #3](https://github.com/lRen1505/osakard-finance/pull/3) incorporó 53 commits de `feature/credit-card-model` mediante el [merge 904b7f0](https://github.com/lRen1505/osakard-finance/commit/904b7f0f82cb6fcd12e0bc424f56b026164d7751). El árbol resultante coincidió con el de `3fdd54a`. Tras sincronizar `develop` por fast-forward, el asistente verificó 61/61 pruebas locales con `-W error`, `pip check` y `git diff --check`. [Backend CI](https://github.com/lRen1505/osakard-finance/actions/runs/49717960548) terminó en Success en 38 segundos y publicó un artifact. `main` permaneció en `aa6fd2b`.
+
+El [Ruleset activo](https://github.com/lRen1505/osakard-finance/rules/29635945) restringe eliminaciones y bloquea los pushes forzados en `main` y `develop`. Exige un PR actualizado con la base y el control `Backend Tests` de GitHub Actions. El mínimo de aprobaciones configurado es cero.
 
 ## Implementación comprobada por el asistente
 
