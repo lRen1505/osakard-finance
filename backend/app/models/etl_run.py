@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 
 if TYPE_CHECKING:
+    from backend.app.models.data_quality_issue import DataQualityIssue
     from backend.app.models.card_version import CardVersion
 
 
@@ -57,4 +58,8 @@ class EtlRun(Base):
 
     versions: Mapped[list["CardVersion"]] = relationship(
         back_populates="etl_run", passive_deletes="all"
+    )
+
+    issues: Mapped[list["DataQualityIssue"]] = relationship(
+        back_populates="run", passive_deletes="all", order_by="DataQualityIssue.issue_id"
     )
