@@ -83,6 +83,20 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 
 ## Catálogo bancario
 
+| Ruta | Uso |
+|---|---|
+| `GET /api/v1/catalog/cards` | Buscar por nombre y filtrar las publicaciones visibles. |
+| `GET /api/v1/catalog/cards/{card_id}` | Consultar banco, tarjeta, condiciones, fuentes, fechas y advertencias. |
+| `POST /api/v1/comparisons` | Enviar `{"card_ids":[1,2]}` con dos o tres identificadores distintos del catálogo. La consulta conserva el orden y no escribe datos. |
+
+Ejemplo de filtro para membresías fijas en soles de hasta 100 antes de exoneraciones, sin presuponer que existan coincidencias:
+
+```text
+GET /api/v1/catalog/cards?fee_type=annual_membership&currency=PEN&max_amount=100&limit=10
+```
+
+También puedes combinar `q`, `bank_id`, `reward_type`, `membership` (`free`, `paid`, `unknown`) y `offset`. La respuesta incluye `has_more`. Un catálogo vacío es válido si no hay publicaciones visibles. Los importes desconocidos no se cuentan como cero. Consulta las [reglas de comparación](docs/06-arquitectura.md) antes de interpretar los resultados.
+
 El [ETL de B2](docs/09-banking-etl.md) valida un lote de 25 tarjetas de cinco bancos. Ejecuta `python -m pipelines.catalog` desde la raíz para revisarlo sin conexión. Las observaciones de membresías y exoneraciones requieren revisión humana antes de su publicación. Las pruebas de carga usan bases aisladas.
 
 ## Versiones financieras y fuentes

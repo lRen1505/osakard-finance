@@ -365,14 +365,25 @@ Ruta base propuesta: /api/v1
 | GET | /health | Estado del servicio. |
 | GET | /banks | Listar entidades bancarias. |
 | GET | /banks/{id} | Consultar una entidad. |
-| GET | /cards | Listar tarjetas. |
-| GET | /cards/{id} | Consultar detalle de tarjeta. |
+| GET | /credit-cards/ | Listar tarjetas activas, incluso sin publicación. |
+| GET | /credit-cards/{card_id} | Consultar identidad de tarjeta. |
+| GET | /catalog/cards | Buscar y filtrar tarjetas con publicación visible. |
+| GET | /catalog/cards/{card_id} | Consultar detalle financiero y evidencia. |
 | POST | /comparisons | Comparar tarjetas. |
 | POST | /recommendations | Obtener recomendaciones. |
 | POST | /simulations/annual | Simular beneficio anual. |
 
-Los filtros y mecanismos de paginación
-se definirán durante la implementación.
+### Reglas de comparación de B3
+
+Las rutas usan el prefijo `/api/v1`. El catálogo y el comparador reutilizan la consulta de versiones visibles. Se exige banco y tarjeta activos, publicación sin sustitución y fechas conocidas compatibles con el día de Lima, incluidos los extremos. Los límites desconocidos generan `incomplete_effective_dates`. Las versiones pendientes, rechazadas o fuera de vigencia no se devuelven. Las fechas de observación, publicación y consulta de fuentes se conservan por separado.
+
+La búsqueda `q` compara texto literal del nombre según la intercalación del motor. Los filtros se combinan por intersección. `max_amount` exige `fee_type` y `currency` sobre la misma comisión fija sin porcentaje. El importe es individual, no un costo total. La membresía base se clasifica solo con una única comisión anual fija con moneda e importe conocidos. Las posibles exoneraciones se muestran sin aplicarse. El resto figura como `unknown` con el aviso «Información no disponible».
+
+La consulta ordena por banco, nombre comercial e ID. Para el tamaño del MVP el servicio filtra la membresía y pagina en memoria tras los filtros SQL. `limit` vale 20 por defecto y admite de 1 a 100. `offset` comienza en cero. Conviene trasladar la paginación al motor al ampliar el catálogo.
+
+La comparación devuelve las fichas completas en el orden solicitado, sin convertir monedas, calcular ahorros ni establecer un ganador. Un ID sin publicación visible produce 404 para toda la selección. Las selecciones repetidas, fuera de rango o con cantidades distintas de dos o tres producen 422. El detalle también devuelve 404 cuando no está disponible.
+
+La advertencia `review_freshness` se activa si la observación o alguna fuente supera 90 días. Es un umbral preventivo de revisión del MVP, independiente de la vigencia contractual. Otros avisos identifican tasas referenciales o incompletas, cargos o beneficios desconocidos, requisitos ausentes, exoneraciones sin aplicar y monedas distintas. Las condiciones anidadas conservan sus propias fuentes.
 
 Los endpoints administrativos públicos no
 son obligatorios durante el MVP.
