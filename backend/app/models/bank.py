@@ -1,3 +1,4 @@
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -9,10 +10,12 @@ from sqlalchemy import (
     func,
     true
 )
-from sqlalchemy.orm import Mapped, mapped_column
 
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 
+if TYPE_CHECKING:
+    from backend.app.models.credit_card import CreditCard
 
 class Bank(Base):
 
@@ -62,4 +65,7 @@ class Bank(Base):
         nullable=False,
         server_default=func.now(),
         onupdate=func.now()
+    )
+    credit_cards: Mapped[list["CreditCard"]] = relationship(
+        back_populates="bank",
     )

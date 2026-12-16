@@ -96,7 +96,7 @@ Actividades:
 - [x] Definición del MVP.
 - [x] Diseño de arquitectura tecnológica.
 - [x] Diseño del modelo de datos.
-- [ ] Finalización del roadmap.
+- [x] Finalización del roadmap.
 - [ ] Configuración de GitHub Projects.
 
 Entregables:
@@ -116,13 +116,16 @@ centralizada, verificable y estructurada.
 
 Actividades:
 
-- [ ] Configurar el entorno Python.
-- [ ] Crear la estructura del repositorio.
-- [ ] Configurar PostgreSQL y Supabase.
+- [x] Configurar el entorno Python.
+- [x] Crear la estructura del repositorio.
+- [x] Configurar PostgreSQL y Supabase.
 - [ ] Implementar modelos relacionales.
-- [ ] Configurar SQLAlchemy.
-- [ ] Configurar Alembic.
-- [ ] Crear migraciones iniciales.
+  - [x] Relacionar `Bank` y `CreditCard` en ambos sentidos y garantizar la unicidad de `(bank_id, slug)`.
+  - [x] Centralizar el registro de modelos en Alembic y crear la migración de `credit_cards`.
+  - [x] Ejecutar pruebas manuales de integridad en Supabase y comprobar la ausencia de registros de prueba (verificación del desarrollador).
+- [x] Configurar SQLAlchemy.
+- [x] Configurar Alembic.
+- [x] Crear migraciones iniciales.
 - [ ] Investigar fuentes bancarias.
 - [ ] Definir el formato de recopilación.
 - [ ] Recopilar información de tarjetas.
@@ -177,16 +180,56 @@ y los motores financieros.
 
 Actividades del backend:
 
-- [ ] Configurar FastAPI.
-- [ ] Implementar endpoints bancarios.
-- [ ] Implementar endpoints de tarjetas.
+- [x] Configurar FastAPI.
+- [x] Implementar endpoints bancarios.
+- [x] Implementar endpoints de tarjetas.
+  - [x] Validar identificadores positivos con `Query` para el filtro opcional `bank_id` y `Path` para `card_id`.
+  - [x] Definir el esquema Pydantic `CreditCardResponse` para objetos ORM.
+  - [x] Verificar manualmente la serialización JSON y los campos anulables (pruebas del desarrollador).
+  - [x] Implementar las consultas de listado y detalle en `CreditCardRepository` con filtro opcional por banco en el listado y control de actividad en ambas consultas.
+  - [x] Verificar manualmente las consultas sin registros y seis casos funcionales en PostgreSQL (pruebas del desarrollador).
+  - [x] Verificar las consultas del repositorio de tarjetas mediante la integración HTTP con SQLite.
+  - [x] Implementar el listado y la consulta por ID en `CreditCardService`.
+  - [x] Verificar manualmente los seis casos del servicio de tarjetas (pruebas del desarrollador).
+  - [x] Automatizar las pruebas unitarias del servicio de tarjetas.
 - [ ] Implementar filtros y búsquedas.
 - [ ] Implementar comparaciones.
 - [ ] Implementar recomendaciones.
 - [ ] Implementar simulaciones.
 - [ ] Gestionar errores de la API.
-- [ ] Documentar endpoints con OpenAPI.
-- [ ] Ejecutar pruebas de integración.
+- [x] Documentar los endpoints actuales con OpenAPI.
+  - [x] Registrar el listado y el detalle de tarjetas en Swagger y describir el error 404 del detalle.
+  - [x] Documentar el esquema JSON y un ejemplo del error 404.
+- [x] Ejecutar pruebas de integración de salud, bancos y tarjetas con SQLite.
+  - [x] Verificar manualmente los estados 200, 404 y 422 y ejecutar ocho casos de tarjetas con TestClient (desarrollador).
+  - [x] Resolver la advertencia de Starlette al importar TestClient mediante la incorporación de httpx2.
+  - [x] Confirmar con `pip check` la consistencia de dependencias, verificar HTTP 200 en salud y repetir los ocho casos HTTP con limpieza de datos (desarrollador).
+  - [x] Repetir las verificaciones manuales tras validar identificadores (desarrollador): 10/10 casos de parámetros y 8/8 de regresión HTTP, con rollback y sin advertencias de Starlette.
+  - [x] Configurar en `pytest.ini` el descubrimiento, los marcadores y la exclusión de `backend/test_connection.py` desde la raíz (revisión estática).
+  - [x] Preparar el aislamiento antes de importar la aplicación con `test_engine` por sesión y `db_session` y `client` por prueba en `backend/tests/conftest.py`.
+  - [x] Verificar la colección, la exclusión del diagnóstico y el aislamiento con seis comprobaciones temporales en SQLite (asistente).
+  - [x] Verificar HTTP 200 y el JSON exacto de salud con dos pruebas persistentes de TestClient (2/31 casos planificados). Ambas pasaron por archivo, por marcador y en la suite completa. El endpoint solo valida que la API responde.
+  - [x] Verificar las cuatro pruebas unitarias de `BankService` con el repositorio simulado (6/31 casos funcionales acumulados).
+  - [x] Automatizar cinco consultas de `CreditCardService` con el repositorio simulado (11/31 casos funcionales acumulados).
+  - [x] Incorporar los 14 escenarios HTTP de tarjetas y dos adicionales con datos ficticios.
+
+  - [x] Homogeneizar la validación de identificadores positivos de bancos y tarjetas y comprobar las restricciones en OpenAPI.
+  - [x] Corregir el aislamiento de las variables de entorno y verificar con TestClient y SQLite en memoria los casos de bancos (6/6), tarjetas (14/14), salud (200) y limpieza tras el rollback (asistente).
+  - [x] Incorporar ocho casos HTTP de bancos (17/31 casos funcionales acumulados y dos adicionales).
+
+  - [x] Verificar el aislamiento con 10 casos persistentes y ejecutar la suite completa en orden normal e inverso.
+
+  - [x] Validar los tres identificadores BIGINT con seis casos de frontera.
+
+  - [x] Probar el desempate por ID en bancos y unificar los tipos de retorno.
+
+  - [x] Contrastar ejemplos y esquemas de OpenAPI con la API aislada.
+
+  - [x] Convertir requirements a UTF-8 sin BOM conservando las 38 versiones.
+
+  - [x] Verificar unicidad por banco, integridad referencial y rollback en SQLite.
+
+La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicionales. La suite suma 61 pruebas: 9 unitarias y 52 de integración, incluidas 10 de seguridad y aislamiento. Antes del despliegue público quedan pendientes las migraciones y restricciones en PostgreSQL aislado, la separación de roles y la verificación efectiva de RLS y privilegios. Siguen pendientes la revisión de conexiones y aislamiento y la medición de cobertura.
 
 Actividades del frontend:
 
@@ -221,11 +264,24 @@ de calidad del software.
 Actividades:
 
 - [ ] Configurar Docker para desarrollo local.
-- [ ] Configurar variables de entorno.
-- [ ] Configurar GitHub Actions.
-- [ ] Automatizar pruebas del backend.
+- [x] Configurar variables de entorno.
+- [x] Configurar GitHub Actions para el backend con permisos de lectura y pruebas aisladas en SQLite.
+  - [x] Activar CI en push a `main`, `develop` y `feature/**` y en pull requests hacia `main` y `develop`.
+  - [x] Validar la instalación limpia y `pip check` en Ubuntu 24.04 con Python 3.11.
+- [x] Automatizar pruebas del backend. [Backend CI #1](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712) pasó 9/9 unitarias, 52/52 de integración y 61/61 en la suite completa.
+  - [x] Configurar JUnit XML y confirmar la publicación de `backend-test-results`.
+  - [ ] Inspeccionar el contenido del XML.
+  - [x] Confirmar que el fallo unitario de `7fd3363` mantiene el job en Failure, permite ejecutar integración y la suite completa y publica el artifact ([#3 · 49479199236](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236)).
+  - [x] Restaurar las 61 pruebas originales en `41663ca` y confirmar Success con artifact ([#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848)). Consultar las [evidencias y límites de acceso al XML y los logs](../PROJECT_STATUS.md#simulación-controlada-y-recuperación).
 - [ ] Automatizar pruebas del frontend.
 - [ ] Configurar controles de seguridad.
+  - [x] Fijar las tres acciones por SHA completo y conservar permisos mínimos.
+  - [x] Configurar la cancelación por workflow y referencia.
+  - [x] Definir la revisión semanal de GitHub Actions en Dependabot.
+  - [ ] Verificar la primera revisión de Dependabot en la rama predeterminada y la cancelación de ejecuciones solapadas en una misma referencia.
+  - [x] Incorporar RLS y revocaciones de privilegios sobre tablas y secuencias en las migraciones del catálogo.
+  - [x] Validar manualmente RLS y privilegios de acceso en Supabase (verificación del desarrollador).
+  - [ ] Completar la separación de roles de mínimo privilegio.
 - [ ] Configurar base de datos Cloud.
 - [ ] Desplegar backend en Vercel.
 - [ ] Desplegar frontend en Vercel.

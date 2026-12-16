@@ -1,0 +1,182 @@
+# Estado de Osakard Finance
+
+Actualización del 15 de diciembre de 2026 en `feature/credit-card-model`. La API permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
+
+## Implementación comprobada por el asistente
+
+La revisión estática del código y del [diccionario de datos](docs/07-modelo-de-datos.md) confirmó los siguientes avances.
+
+- `Bank.credit_cards` y `CreditCard.bank` forman una relación bidireccional mediante `back_populates`. Cada tarjeta pertenece a un banco. La restricción `UNIQUE (bank_id, slug)` evita duplicados dentro de cada banco.
+- Alembic importa `backend.app.models`, que registra ambos modelos en los metadatos compartidos de SQLAlchemy.
+- La revisión inicial `e8e6c20ff33a` crea `banks`. El seed idempotente contempla BCP, Interbank, BBVA, Scotiabank y Banco Falabella.
+- La segunda revisión, `54a50b01ad55`, crea los 11 campos de `credit_cards`, sus claves y la restricción compuesta. Habilita RLS y revoca privilegios sobre la tabla.
+- La tercera revisión, `4cc94c6387c0`, habilita RLS en `banks` y `alembic_version`. Revoca privilegios de `PUBLIC`, `anon` y `authenticated` sobre esas tablas y las dos secuencias de identidad del catálogo. Su reversión conserva estas restricciones.
+
+### Esquema de respuesta de tarjetas
+
+La revisión estática de [CreditCardResponse](backend/app/schemas/credit_card.py) confirmó que `from_attributes=True` permite leer los atributos del modelo ORM. La respuesta incluye nueve campos y excluye las fechas de auditoría y la relación `bank`. Los campos `payment_network`, `card_segment`, `product_url` e `image_url` deben estar presentes y admiten `null`.
+
+### Repositorio de tarjetas
+
+La revisión estática de [CreditCardRepository](backend/app/repositories/credit_card_repository.py) confirmó que ambas consultas usan la relación `CreditCard.bank` y exigen que la tarjeta y su banco estén activos. El repositorio recibe una sesión de SQLAlchemy y solo define consultas de lectura.
+
+- `get_all(bank_id=None)` admite un filtro por banco y ordena por nombre y luego por `card_id`. Devuelve una lista vacía si ninguna tarjeta cumple los filtros.
+- `get_by_id(card_id)` devuelve una instancia de `CreditCard` o `None` si la tarjeta no existe, está inactiva o pertenece a un banco inactivo.
+
+### Servicio de tarjetas
+
+La revisión estática de [CreditCardService](backend/app/services/credit_card_service.py) confirmó que el servicio entrega la sesión a `CreditCardRepository` y delega ambas consultas. `get_all_credit_cards()` conserva el filtro opcional por banco y devuelve una lista vacía cuando no hay coincidencias. `get_credit_card_by_id()` devuelve `None` para tarjetas inexistentes u ocultas.
+
+### API de tarjetas
+
+El asistente revisó estáticamente el [router](backend/app/api/v1/credit_cards.py) y su [registro en FastAPI](backend/app/main.py). Ambas rutas reciben la sesión mediante `Depends(get_db)` y delegan las consultas en `CreditCardService`.
+
+- `GET /api/v1/credit-cards/` devuelve una lista de `CreditCardResponse`. El filtro `bank_id` es opcional y, si se envía, debe ser un entero positivo (`Query(default=None, gt=0, le=MAX_BIGINT)`).
+- `GET /api/v1/credit-cards/{card_id}` requiere un entero positivo (`Path(..., gt=0, le=MAX_BIGINT)`) y devuelve una tarjeta o un 404 con `{"detail":"Credit card not found"}`. Ambos detalles documentan el 404 con ErrorResponse y un ejemplo.
+
+### Validación de identificadores de bancos y tarjetas
+
+El detalle de bancos ahora exige un entero positivo mediante `Path(..., gt=0, le=MAX_BIGINT)`. Antes, cero y los enteros negativos llegaban al servicio. Ahora FastAPI los rechaza con 422, igual que en tarjetas. Un identificador positivo inexistente sigue produciendo 404.
+
+### Pruebas aisladas ejecutadas por el asistente
+
+La primera importación falló con `KeyError: 'DB_USER'` porque la simulación de `os.getenv` dejaba fuera los accesos directos a `os.environ`. Se sustituyó temporalmente el entorno antes de importar la aplicación, se bloqueó la carga de `.env` y se usó SQLite en memoria con datos ficticios y una sustitución de `get_db` en FastAPI. Las solicitudes se ejecutaron en modo de solo lectura.
+
+- Compilaron los 22 archivos de `backend/app`, la importación funcionó y `pip check` terminó sin dependencias rotas.
+- Banks (6/6): listado y detalle de 1 con 200, detalle de 99999 con 404 y valores 0, -5 y ABC con 422.
+- CreditCard (14/14): cuatro listados con y sin filtro, cuatro consultas de detalle con tarjetas visibles, ocultas o inexistentes y seis solicitudes con parámetros inválidos.
+- Salud devolvió 200. OpenAPI mostró `exclusiveMinimum: 0` en ambos detalles y el filtro por banco, además de la descripción `Unique identifier of the bank`. No hubo advertencias de Starlette.
+- Tras el rollback se verificaron cero filas en ambas tablas, el entorno restaurado y cero dependencias sobrescritas. Esta ejecución aislada no evaluó PostgreSQL, RLS ni los permisos de Supabase.
+
+## Verificaciones manuales del desarrollador
+
+Tras incorporar `gt=0`, el desarrollador confirmó 10/10 casos de validación. El listado sin filtro y los filtros por banco existente e inexistente devolvieron 200. Una tarjeta inexistente con ID positivo devolvió 404. Los valores `0`, `-5` y `ABC` devolvieron 422 para cada uno de los dos parámetros.
+
+El desarrollador repitió los ocho casos HTTP descritos a continuación con resultado satisfactorio (8/8). Confirmó el rollback y la ausencia de advertencias de Starlette.
+
+El 13 de diciembre, el desarrollador confirmó la compilación e importación del router y el registro de ambas rutas en Swagger. Obtuvo HTTP 200 para el listado vacío y los filtros por banco existente e inexistente, 404 para una tarjeta inexistente y 422 para el parámetro inválido `ABC`.
+
+El desarrollador ejecutó manualmente ocho casos de integración con TestClient y registros temporales. Pasaron el listado de tarjetas activas, la exclusión de tarjetas inactivas, la exclusión de bancos inactivos, el filtro por banco, la consulta por ID, la serialización JSON, la consulta de tarjetas ocultas por ID y la limpieza de datos. La ejecución terminó con `Rollback completed` y `All HTTP integration tests passed`.
+
+El desarrollador confirmó la compilación e importación de `CreditCardService`. Pasaron los seis casos manuales del servicio: listado, exclusión de tarjetas inactivas, filtro por banco, consulta por ID, tarjeta oculta por ID y tarjeta inexistente. La ejecución terminó con `Rollback completed` y `All service tests passed`.
+
+El 12 de diciembre, el desarrollador reportó que el repositorio superó las comprobaciones de compilación, importación y consultas sin registros. También pasaron seis casos manuales contra PostgreSQL: listado de tarjetas activas, exclusión de tarjetas inactivas, exclusión de bancos inactivos, filtro por banco, consulta por ID y exclusión de tarjetas ocultas por ID. La ejecución terminó con `Rollback completed` y `All repository tests passed`.
+
+El desarrollador confirmó la conexión a Supabase, la configuración del ORM y la aplicación de la segunda migración. Reportó las siguientes verificaciones.
+
+- Validación de RLS y privilegios de acceso, incluidos SELECT, INSERT, UPDATE y DELETE en `credit_cards`.
+- Pruebas de regresión de las consultas de bancos mediante Swagger.
+- Pruebas manuales de integridad en Supabase sin errores reportados y comprobación de que no quedaron registros de prueba.
+
+El asistente revisó los archivos y el historial de Git. La revisión local no incluyó consultas a Supabase, ejecución de migraciones ni repetición de las pruebas manuales.
+
+Para el esquema de tarjetas, el desarrollador reportó que completó satisfactoriamente la compilación con `compileall`, la importación de `CreditCardResponse`, la validación de un objeto `CreditCard` con `model_validate()`, la conversión con `model_dump_json()` y la serialización de valores nulos como `null`.
+
+## Compatibilidad de TestClient
+
+El 13 de diciembre, el desarrollador simuló la instalación de httpx2 y luego instaló las dependencias de forma controlada. Confirmó que `pip check` terminó sin dependencias rotas y que pudo importar TestClient sin la `StarletteDeprecationWarning`. El endpoint `GET /api/v1/health` respondió HTTP 200. Los ocho casos de integración HTTP volvieron a pasar y el desarrollador confirmó el rollback y la limpieza de registros temporales.
+
+El asistente comprobó mediante los metadatos de `.venv` que las versiones de [requirements.txt](backend/requirements.txt) coinciden con las instaladas. Las únicas incorporaciones fueron `httpx2==2.18.1`, `httpcore2==2.18.1` y `truststore==0.10.5`.
+
+## Metodología de desarrollo guiado
+
+El desarrollador escribe el código y ejecuta las operaciones de base de datos. El asistente revisa, explica y documenta los avances. Al aprobarse cada bloque, el asistente prepara el commit por responsabilidad, hace push y verifica la sincronización con GitHub según [AGENTS.md](AGENTS.md).
+
+## Infraestructura de pytest
+
+El [pytest.ini](pytest.ini) de la raíz define el descubrimiento en `backend/tests`, añade la raíz a la ruta de importación y registra los marcadores `unit` e `integration` con validación estricta. Ejecutar desde la raíz en un proceso nuevo. La opción `--ignore` excluye `backend/test_connection.py` de la búsqueda recursiva. Invocar ese archivo directamente queda fuera del aislamiento de la suite.
+
+Antes de la colección, [conftest.py](backend/tests/conftest.py) detecta la importación anticipada del módulo de base de datos, establece variables ficticias, desactiva `load_dotenv` y bloquea psycopg y conexiones externas mediante sockets de Python. Admite conexiones de bucle local para el funcionamiento de Windows. La importación protegida vincula la aplicación a SQLite en memoria.
+
+| Fixture | Alcance | Responsabilidad |
+|---|---|---|
+| `test_engine` | Sesión | Crea las tablas de bancos y tarjetas con claves foráneas activas. El motor usa StaticPool y se libera al terminar pytest. |
+| `db_session` | Función | Abre una transacción externa con puntos de guardado, cierra la sesión y revierte los datos incluso si la sesión hizo commit. |
+| `client` | Función | Sustituye `get_db` por la sesión de prueba, cierra TestClient y restaura los overrides previos. |
+
+Usar solicitudes secuenciales y preparar datos con identificadores explícitos. SQLite no reproduce la generación de BIGINT IDENTITY, las secuencias, RLS ni los permisos de PostgreSQL. La creación de tablas mediante metadatos tampoco verifica las migraciones de Alembic.
+
+El asistente ejecutó seis comprobaciones temporales con pytest 9.2.0 y advertencias tratadas como errores. Pasaron los bloqueos, la creación de tablas, las consultas HTTP con datos ficticios y salud (200), la limpieza entre casos, el rechazo de una clave foránea inválida y la recuperación posterior. Se verificaron la restauración del entorno y los overrides, la liberación del motor y la detección de importaciones anticipadas. La colección desde la raíz y la búsqueda ampliada a `backend` excluyeron el diagnóstico de conexión. `pip check` pasó. Se eliminó el archivo temporal.
+
+### Pruebas persistentes de salud
+
+El desarrollador implementó [dos pruebas de integración](backend/tests/integration/test_health.py) y reportó 2 aprobadas en 0,12 s. Cada caso recibe su propio `client` y consulta `GET /api/v1/health`. Uno verifica HTTP 200 y el otro compara el JSON completo con `{"status":"ok","service":"osakard-finance-api"}`. El endpoint comprueba que la API responde. No consulta la base de datos ni comprueba la disponibilidad de Supabase.
+
+El asistente confirmó que ambas pruebas pasaron por archivo con `-W error` (0,14 s), por marcador `integration` (0,11 s) y en la suite completa (0,13 s). Las tres ejecuciones usaron las fixtures aisladas y solo recopilaron esos dos casos. `backend/test_connection.py` quedó excluido. También pasaron `pip check` y `git diff --check`.
+
+### Avance de la suite persistente
+
+Cada bloque se valida por archivo, por marcadores y con la suite completa en procesos separados con `-W error`, además de `pip check` y `git diff --check`. Los tiempos corresponden a la ejecución completa de pytest en cada cierre. Los casos planificados miden avance funcional, no cobertura de código.
+
+| Bloque | Casos del bloque | Unitarias | Integración | Total | Tiempo |
+|---|---:|---:|---:|---:|---:|
+| BankService | 4 | 4 | 2 | 6 | 0,14 s |
+| CreditCardService | 5 | 9 | 2 | 11 | 0,17 s |
+| Banks HTTP | 8 | 9 | 10 | 19 | 0,33 s |
+| CreditCard HTTP | 16 | 9 | 26 | 35 | 0,47 s |
+| Seguridad y aislamiento | 10 | 9 | 36 | 45 | 0,53 s |
+
+El desarrollador implementó las cuatro pruebas de BankService. El asistente verificó la delegación al repositorio simulado para el listado con y sin resultados y la búsqueda por ID existente e inexistente.
+
+Las cinco pruebas de CreditCardService verifican el listado general, el filtro por banco, la lista vacía y el detalle existente o ausente. El repositorio simulado con `autospec` permite comprobar los argumentos y el número de llamadas sin consultar SQLite.
+
+Banks cubre los seis casos previstos y dos adicionales (catálogo vacío y banco inactivo por ID). Las pruebas comprueban el orden, la visibilidad, el JSON y la ubicación de los errores 422.
+
+CreditCard verifica el orden por nombre e ID, el JSON con campos completos y nulos, los filtros por banco, los registros ocultos y los errores 404 y 422. El catálogo vacío y un segundo banco activo amplían los 14 escenarios previstos. Se han completado 31/31 casos funcionales y cuatro adicionales.
+
+Los 10 casos de infraestructura forman parte de las 36 pruebas de integración. Verifican el motor y la sesión aislados, el bloqueo de dotenv y de tres entradas de psycopg, la exclusión de `test_connection.py`, el rollback tras flush y commit, la restauración de un override previo y el rechazo de tarjetas sin banco. El asistente verificó los 45 casos también en orden inverso (0,50 s). Los cinco bloques pasaron con advertencias tratadas como errores, dependencias consistentes y sin errores de espacios en los cambios preparados.
+
+## Revisión previa al Pull Request
+
+**H-01.** Ambos detalles y el filtro de tarjetas aceptan enteros de 1 a 9223372036854775807. El máximo pasa la validación y el siguiente entero produce 422. El asistente comprobó OpenAPI y las 51 pruebas con advertencias como errores. En ese bloque el diff acumulado aún contenía espacios previos en la revisión 4cc94c6387c0.
+
+**M-04, B-01 a B-03.** Banks desempata por `bank_id` y devuelve `list[Bank]` o `Bank | None` en ambas capas. Pasaron 52 pruebas, incluido el empate. Se alinearon los parámetros y se retiraron cuatro espacios de la línea 38 de la migración, sin cambiar SQL. El diff acumulado quedó limpio.
+
+**B-04.** Para respuestas nuevas se recomienda `str | None` si la clave debe estar presente aunque admita `null`. Reservar `= None` para claves que puedan omitirse al validar. Se mantienen los campos omitibles de BankResponse y los anulables obligatorios de CreditCardResponse.
+
+**M-03 y B-05.** Los seis casos de OpenAPI verifican límites, esquemas de éxito y error, ejemplos frente a TestClient y el contrato de salud. Pasaron 58 pruebas. Se mantienen las rutas y el 422 de FastAPI.
+
+**M-06.** El asistente comparó el contenido decodificado de requirements con la versión UTF-16 y comprobó con pip las 38 versiones instaladas. Pasaron las 58 pruebas y `pip check`. Backend CI #1 confirmó la instalación limpia en Ubuntu. Los prerrequisitos de M-02 se detallan en README.
+
+**M-07 (SQLite).** Se rechazan slugs repetidos dentro del banco y la reasignación a un banco inexistente. Dos bancos pueden compartir slug de tarjeta. La primera comprobación de limpieza abrió una transacción antes del rollback. Al separar las fixtures se verificaron ambas tablas vacías antes y después de cada caso. El asistente confirmó 9 pruebas unitarias y 52 de integración (61 en total) con `-W error`, `pip check` y ambos controles de espacios. SQLite no certifica el comportamiento de PostgreSQL.
+
+## Integración continua del backend
+
+El [workflow Backend CI](.github/workflows/backend-ci.yml) se activa con cada push a `main`, `develop` o `feature/**` y en pull requests dirigidos a `main` o `develop`. El único job, `Backend Tests`, tiene un límite de 10 minutos. Configura Python 3.11 y la caché de pip en Ubuntu 24.04, instala las dependencias y ejecuta `pip check`. Después ejecuta pytest por marcador y la suite completa con `-W error`.
+
+El token solo concede `contents: read` y checkout no conserva credenciales. Las pruebas usan el aislamiento de pytest descrito arriba, sin secretos de producción ni acceso a Supabase. El workflow no despliega la aplicación.
+
+### Primera ejecución
+
+El asistente confirmó en GitHub que el push de `61c7f32` a `feature/credit-card-model` activó [Backend CI #1 (49219097712)](https://github.com/lRen1505/osakard-finance/actions/runs/49219097712). La ejecución terminó en **Success** en 49 segundos. El job duró 45 segundos y se publicó el artifact `backend-test-results`.
+
+El desarrollador revisó los logs y confirmó la instalación en Ubuntu 24.04 con Python 3.11, el éxito de `pip check` y los resultados de pytest. Pasaron 9/9 pruebas unitarias, 52/52 de integración y 61/61 al repetir la suite completa. Estas cifras cuentan casos y no miden cobertura de código.
+
+La suite completa genera `test-results/pytest-results.xml` en formato JUnit. La carga del artifact se intenta incluso tras fallos y la retención configurada es de siete días.
+
+### Simulación controlada y recuperación
+
+Tras el éxito de [Backend CI #2](https://github.com/lRen1505/osakard-finance/actions/runs/49467235757), el asistente creó `feature/ci-failure-demo` desde `37e7edd` para verificar que un fallo unitario marque el job como fallido y permita completar el diagnóstico. Solo se añadió y retiró `backend/tests/unit/test_ci_failure_demo.py`. Se conserva la rama como evidencia.
+
+| Commit temporal | pytest local con `-W error` | Ejecución remota | Artifact |
+|---|---|---|---|
+| `7fd3363` | Unitarias 9 aprobadas y 1 fallida, integración 52 aprobadas, suite 61 aprobadas y 1 fallida | [#3 · 49479199236](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236) · Failure, 33 s | `backend-test-results` (16851525206), 1,44 KB |
+| `41663ca` | Unitarias 9/9, integración 52/52, suite 61/61 | [#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848) · Success, 34 s | `backend-test-results` (16850401935), 1,25 KB |
+
+En local solo falló la aserción intencional de `test_ci_failure_demo` en la línea 6. En el [job #3](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236/job/152318214112), GitHub registró código 1 en unitarias y suite completa. Integración y la carga del reporte finalizaron con éxito. El pipeline conservó el estado fallido y publicó evidencia. En el [job #4](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848/job/152320638094) pasaron los tres pasos de pruebas y la publicación. El árbol restaurado coincidió con el de `37e7edd` antes del cierre documental.
+
+La publicación del archivo configurado como única entrada del artifact respalda la generación del JUnit. La API denegó la descarga del ZIP de #3 (401) y de los logs (403). Quedan sin verificar el contenido XML, los recuentos remotos exactos y el mensaje de la aserción en el runner.
+
+### Seguridad y concurrencia de Backend CI
+
+- [3847cfe · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49484736696). Se verificaron los SHA completos contra las etiquetas oficiales de checkout v7.0.1, setup-python v7.1.0 y upload-artifact v7.0.2. Se mantienen `contents: read` y `persist-credentials: false`.
+- [8f0bb90 · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49484945117). La concurrencia agrupa por `github.workflow` y `github.ref`. Un push y un PR tienen referencias distintas. Se comprobó la separación mediante ejemplos locales, sin provocar cancelaciones en GitHub.
+- [3cd59e1 · CI correcta](https://github.com/lRen1505/osakard-finance/actions/runs/49485105230). Se validó localmente la configuración semanal de [Dependabot](.github/dependabot.yml) para `github-actions` en la raíz. Queda pendiente comprobar la primera revisión cuando el archivo llegue a `main`. Revisar los cambios de SHA y las notas de versión antes de aceptar actualizaciones.
+
+## Pendientes
+
+Antes de un despliegue público, separar roles y verificar privilegios mínimos, permisos efectivos y RLS (M-01). Ensayar la cadena de migraciones y las restricciones en PostgreSQL aislado (M-02 y parte de M-07).
+
+Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. La creación del PR y el merge requieren aprobación.
+
+El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
