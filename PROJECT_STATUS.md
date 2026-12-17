@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B4 · Simulación anual
+
+El [PR #8](https://github.com/lRen1505/osakard-finance/pull/8) integró B3 en `develop` mediante `3416eda`. En `feature/financial-simulator` se implementó la [simulación anual](docs/10-annual-simulation.md) con perfil temporal, validación de categorías, límites, exoneraciones y revisión independiente de costos y cashback. La captura de B2 sigue pendiente de revisión financiera.
+
+Pasaron 266 pruebas con advertencias como errores, incluidas 38 unitarias y 17 de integración nuevas, y `pip check`. El asistente repitió las 17 de integración en PostgreSQL 16 aislado y comprobó que las 13 tablas de negocio quedaron vacías. La revisión `f832ad1c2470` pasó avance, reversión y reaplicación local sin diferencias con el ORM. Se mantuvieron RLS y las restricciones de tabla para los roles simulados. Sin cambios en Supabase ni MiniStack.
+
 ## B3 · Catálogo y comparación
 
 El [PR #7](https://github.com/lRen1505/osakard-finance/pull/7) integró B2 en `develop` mediante `0c7561f`. En `feature/card-comparison` se implementaron las consultas de catálogo y detalle financiero y la comparación de dos o tres publicaciones visibles. Las 25 observaciones de B2 siguen pendientes de revisión. B3 no activa tarjetas ni aprueba versiones.

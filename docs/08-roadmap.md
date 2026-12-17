@@ -171,13 +171,14 @@ Actividades:
 - [ ] Definir el esquema del perfil financiero.
 - [ ] Implementar validación de ingresos y gastos.
 - [ ] Implementar reglas de compatibilidad.
-- [ ] Desarrollar el motor financiero.
-- [ ] Calcular cashback aprovechable.
-- [ ] Evaluar membresías aplicables.
-- [ ] Identificar costos desconocidos.
+- [x] Desarrollar el motor financiero de pago total con perfil de gastos mensuales en PEN.
+- [x] Calcular cashback verificable por categorías con topes mensuales y anuales.
+- [x] Evaluar membresías y exoneraciones computables.
+- [x] Identificar costos desconocidos y omitir el resultado neto incompleto.
 - [ ] Establecer criterios de clasificación.
 - [ ] Generar recomendaciones explicables.
-- [ ] Implementar pruebas unitarias.
+- [x] Probar el cálculo anual de B4, incluido CA04.
+- [ ] Probar las reglas de clasificación de B5.
 
 Entregables:
 
@@ -212,7 +213,7 @@ Actividades del backend:
 - [x] B3. Buscar por nombre y filtrar por banco, beneficio, membresía e importe fijo conocido con moneda y paginación.
 - [x] B3. Consultar detalle financiero y comparar dos o tres tarjetas publicadas con fuentes, vigencia y advertencias en la API.
 - [ ] Implementar recomendaciones.
-- [ ] Implementar simulaciones.
+- [x] Implementar la [simulación anual de pago total](10-annual-simulation.md) en la API.
 - [ ] Gestionar errores de la API.
 - [x] Documentar los endpoints actuales con OpenAPI.
   - [x] Registrar el listado y el detalle de tarjetas en Swagger y describir el error 404 del detalle.

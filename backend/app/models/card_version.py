@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -81,6 +82,8 @@ class CardVersion(Base):
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     validation_status: Mapped[str] = mapped_column(String(30))
+    fees_verified: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    cashback_verified: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
 
     card: Mapped["CreditCard"] = relationship(back_populates="versions")
     source: Mapped["DataSource"] = relationship(back_populates="versions")

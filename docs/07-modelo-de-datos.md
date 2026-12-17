@@ -130,6 +130,8 @@ erDiagram
         timestamp published_at
         timestamp superseded_at
         varchar validation_status
+        boolean fees_verified
+        boolean cashback_verified
     }
 
     INTEREST_RATES {
@@ -284,6 +286,10 @@ financieras de cada tarjeta.
 | published_at | TIMESTAMPTZ | NULL | Fecha de publicación interna. |
 | superseded_at | TIMESTAMPTZ | NULL | Fecha de reemplazo. |
 | validation_status | VARCHAR(30) | NOT NULL | Estado de validación. |
+| fees_verified | BOOLEAN | NOT NULL DEFAULT FALSE | Cobertura de costos y exoneraciones revisada para pago total en PEN. |
+| cashback_verified | BOOLEAN | NOT NULL DEFAULT FALSE | Cobertura de cashback, exclusiones y límites revisada para PEN. |
+
+La revisión `f832ad1c2470` añade ambos campos sin confirmar versiones previas. Su reversión elimina las confirmaciones. La publicación por sí sola no las otorga. Consultar las [reglas de verificación y cálculo](10-annual-simulation.md).
 
 Estados propuestos:
 

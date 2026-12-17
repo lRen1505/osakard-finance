@@ -23,10 +23,17 @@ class CardVersionService:
         values["observed_at"] = data.observed_at.astimezone(UTC)
         return self.repository.add(CardVersion(**values, validation_status="pending"))
 
-    def review(self, version_id: int, *, approved: bool) -> CardVersion:
+    def review(self, version_id: int, *, approved: bool, fees_verified: bool = False,
+               cashback_verified: bool = False) -> CardVersion:
+        if not all(type(value) is bool for value in (approved, fees_verified, cashback_verified)):
+            raise ValueError("Review decisions must be explicit booleans")
+        if not approved and (fees_verified or cashback_verified):
+            raise ValueError("Rejected versions cannot be verified")
         version = self.repository.lock_version(version_id)
         if version is None or version.validation_status != "pending":
             raise ValueError("Only pending versions can be reviewed")
+        version.fees_verified = fees_verified
+        version.cashback_verified = cashback_verified
         version.validation_status = "validated" if approved else "rejected"
         self.db.flush()
         return version

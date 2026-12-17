@@ -81,6 +81,10 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Simulación anual
+
+El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales en PEN mediante `POST /api/v1/simulations/annual`. Calcula cashback, membresía, otros costos y beneficio anual para pago total. Si falta evidencia, devuelve importes desconocidos como `null`. Requiere el esquema de la revisión `f832ad1c2470`, ensayada solo en PostgreSQL local. No almacena el perfil.
+
 ## Catálogo bancario
 
 | Ruta | Uso |
@@ -110,7 +114,7 @@ El [ETL de B2](docs/09-banking-etl.md) valida un lote de 25 tarjetas de cinco ba
 
 Las rutas con identificador aceptan valores entre 1 y 9223372036854775807. Devuelven 422 para IDs inválidos y 404 cuando no hay publicación visible. Los límites de vigencia conocidos son inclusivos en Perú. Los decimales se devuelven como cadenas. Un valor `null` indica un dato desconocido. Una lista vacía de comisiones no permite afirmar que la tarjeta sea gratuita. Las notas, ejecuciones e incidencias ETL son internas.
 
-El esquema completo requiere la [revisión de versiones](backend/migrations/versions/b9e240cde817_financial_data_versioning.py) seguida de la [revisión de condiciones](backend/migrations/versions/c8a4913fe620_financial_product_model.py). La aplicación remota queda pendiente de autorización. Las pruebas locales usan datos ficticios y no requieren migrar Supabase.
+El esquema completo requiere las revisiones de [versiones](backend/migrations/versions/b9e240cde817_financial_data_versioning.py), [condiciones](backend/migrations/versions/c8a4913fe620_financial_product_model.py) y [verificación para simulaciones](backend/migrations/versions/f832ad1c2470_simulation_review.py), en ese orden. La aplicación remota queda pendiente de autorización. Las pruebas locales usan datos ficticios y no requieren migrar Supabase.
 
 ## Integración continua del backend
 
