@@ -15,10 +15,9 @@ class Spending(BaseModel):
                         description="Monthly eligible spending in PEN, decimal string")
 
 
-class AnnualRequest(BaseModel):
+class SpendingProfile(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    card_id: Annotated[Identifier, Field(strict=True)]
     payment_mode: Literal["full", "financed"]
     currency: Literal["PEN"]
     monthly_spending: list[Spending] = Field(min_length=1, max_length=100)
@@ -34,6 +33,10 @@ class AnnualRequest(BaseModel):
             if self.monthly_transactions < positive or (not positive and self.monthly_transactions):
                 raise ValueError("Inconsistent transaction count")
         return self
+
+
+class AnnualRequest(SpendingProfile):
+    card_id: Annotated[Identifier, Field(strict=True)]
 
 
 class AnnualEstimate(BaseModel):

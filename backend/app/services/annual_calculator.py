@@ -3,7 +3,7 @@
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 from backend.app.schemas.financial_product import CardFeeResponse, FinancialConditionsResponse
-from backend.app.schemas.simulation import AnnualEstimate, AnnualRequest
+from backend.app.schemas.simulation import AnnualEstimate, SpendingProfile
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -84,7 +84,7 @@ def cashback(data: FinancialConditionsResponse, spending: dict[int | None, Decim
     return total.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def calculate(profile: AnnualRequest, data: FinancialConditionsResponse, *,
+def calculate(profile: SpendingProfile, data: FinancialConditionsResponse, *,
               fees_verified: bool, cashback_verified: bool) -> AnnualEstimate:
     with localcontext() as context:
         context.prec = 40

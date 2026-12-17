@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B5 · Recomendaciones
+
+El [PR #9](https://github.com/lRen1505/osakard-finance/pull/9) integró B4 en `develop` mediante `fe0308e`. En `feature/recommendation-engine` se implementó el [motor de recomendaciones](docs/11-recommendations.md) con perfil temporal, comprobaciones de compatibilidad, simulación compartida con B4, clasificación y abstención. Las observaciones de B2 siguen pendientes de revisión. No se activaron productos ni se garantizan aprobaciones.
+
+Pasaron 299 pruebas con advertencias como errores y `pip check`. Los 33 casos nuevos incluyen 22 unitarios y 11 de integración. El asistente repitió los 11 de integración en PostgreSQL 16 aislado con reversión y verificó las 13 tablas de negocio vacías. No se requirieron migraciones ni cambios de infraestructura.
+
 ## B4 · Simulación anual
 
 El [PR #8](https://github.com/lRen1505/osakard-finance/pull/8) integró B3 en `develop` mediante `3416eda`. En `feature/financial-simulator` se implementó la [simulación anual](docs/10-annual-simulation.md) con perfil temporal, validación de categorías, límites, exoneraciones y revisión independiente de costos y cashback. La captura de B2 sigue pendiente de revisión financiera.

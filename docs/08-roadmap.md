@@ -168,17 +168,17 @@ evaluar las tarjetas según el perfil del usuario.
 
 Actividades:
 
-- [ ] Definir el esquema del perfil financiero.
-- [ ] Implementar validación de ingresos y gastos.
-- [ ] Implementar reglas de compatibilidad.
+- [x] Definir el esquema del perfil financiero temporal.
+- [x] Validar intervalos de ingresos y gastos mensuales por categoría.
+- [x] Implementar reglas de compatibilidad y abstención.
 - [x] Desarrollar el motor financiero de pago total con perfil de gastos mensuales en PEN.
 - [x] Calcular cashback verificable por categorías con topes mensuales y anuales.
 - [x] Evaluar membresías y exoneraciones computables.
 - [x] Identificar costos desconocidos y omitir el resultado neto incompleto.
-- [ ] Establecer criterios de clasificación.
-- [ ] Generar recomendaciones explicables.
+- [x] Establecer criterios de clasificación y desempate.
+- [x] Generar hasta tres recomendaciones explicables con evidencia y advertencias.
 - [x] Probar el cálculo anual de B4, incluido CA04.
-- [ ] Probar las reglas de clasificación de B5.
+- [x] Probar las reglas de clasificación de B5.
 
 Entregables:
 
@@ -212,7 +212,7 @@ Actividades del backend:
   - [x] Automatizar las pruebas unitarias del servicio de tarjetas.
 - [x] B3. Buscar por nombre y filtrar por banco, beneficio, membresía e importe fijo conocido con moneda y paginación.
 - [x] B3. Consultar detalle financiero y comparar dos o tres tarjetas publicadas con fuentes, vigencia y advertencias en la API.
-- [ ] Implementar recomendaciones.
+- [x] Implementar [recomendaciones por perfil](11-recommendations.md) en la API.
 - [x] Implementar la [simulación anual de pago total](10-annual-simulation.md) en la API.
 - [ ] Gestionar errores de la API.
 - [x] Documentar los endpoints actuales con OpenAPI.
