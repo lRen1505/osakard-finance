@@ -81,6 +81,10 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 **Primera versión objetivo:** MVP v0.1.0.
 
 
+## Recomendaciones
+
+`POST /api/v1/recommendations` devuelve hasta tres alternativas explicadas según el perfil temporal, el beneficio anual estimado y las preferencias. Puede abstenerse si faltan datos verificables. La decisión de aprobación corresponde al banco. Consulta el [ejemplo de perfil y los criterios de clasificación](docs/11-recommendations.md).
+
 ## Simulación anual
 
 El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales en PEN mediante `POST /api/v1/simulations/annual`. Calcula cashback, membresía, otros costos y beneficio anual para pago total. Si falta evidencia, devuelve importes desconocidos como `null`. Requiere el esquema de la revisión `f832ad1c2470`, ensayada solo en PostgreSQL local. No almacena el perfil.
