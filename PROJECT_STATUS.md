@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## Integración local del ETL antes de B6
+
+El [PR #10](https://github.com/lRen1505/osakard-finance/pull/10) integró B5 mediante `d6c796a`. El desarrollador informó que validó el laboratorio MiniStack persistente. El asistente verificó por SHA-256 las ocho fuentes copiadas, incluido el lockfile, y ejecutó `terraform fmt -check`. La copia conserva el manejador de diagnóstico. El [nuevo adaptador](docs/12-cloud-etl.md) se empaqueta aparte y solo acepta el banco ficticio del laboratorio.
+
+Pasaron 324 pruebas y `pip check`. Los cinco casos nuevos de integración se repitieron en PostgreSQL 16 local con rollback y las 13 tablas de negocio quedaron vacías. Se simularon los eventos y la lectura del objeto. La firma se verificó sin enviar solicitudes. No se ejecutó Terraform contra el estado, ni se desplegó la Lambda ni se realizó la prueba integral. Estas dos últimas actividades corresponden al desarrollador. Las 25 tarjetas siguen pendientes.
+
 ## B5 · Recomendaciones
 
 El [PR #9](https://github.com/lRen1505/osakard-finance/pull/9) integró B4 en `develop` mediante `fe0308e`. En `feature/recommendation-engine` se implementó el [motor de recomendaciones](docs/11-recommendations.md) con perfil temporal, comprobaciones de compatibilidad, simulación compartida con B4, clasificación y abstención. Las observaciones de B2 siguen pendientes de revisión. No se activaron productos ni se garantizan aprobaciones.

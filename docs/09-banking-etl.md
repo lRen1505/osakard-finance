@@ -33,6 +33,6 @@ La validación espera cinco bancos, al menos 25 productos y cero duplicados o re
 4. Inspeccionar `etl_runs`, sus incidencias y el contenido de la versión. Solo un operador con acceso al proceso y a la base puede invocar `review_capture(session, version_id, expected_digest=..., approve=...)` o `deactivate_card(session, card_id)`. La huella se obtiene de la transcripción revisada. No existe ruta HTTP administrativa. El control depende de permisos del entorno y la base. Falta separar roles definitivos en producción. Toda escritura real exige autorización.
 5. Una aprobación publica y activa la tarjeta. El rechazo no sustituye una versión visible. La desactivación conserva el historial. Nunca aprobar automáticamente el lote por superar validaciones estructurales.
 
-## Integración futura
+## Integración local
 
-La entrada son bytes y la salida operacional es una ejecución ETL. Un adaptador futuro podría leer un objeto versionado de S3 al recibir en SQS su clave y versión, ejecutar la transformación desde Lambda y confirmar el mensaje tras el commit. Los reintentos no deben duplicar condiciones. La entrega exactamente una vez y el registro de fallos de infraestructura requieren controles adicionales. No se han provisionado servicios, colas ni recursos de MiniStack.
+El [adaptador para MiniStack](12-cloud-etl.md) procesa notificaciones de S3 dentro de SQS y comprueba el ETag antes de cargar. Reutiliza el procesamiento de B2 con una lista separada de fuentes ficticias. La prueba de recarga del backend también usa datos ficticios. La validación del archivo real permanece en las pruebas unitarias sin carga en base de datos. La prueba integral del laboratorio queda pendiente del desarrollador.

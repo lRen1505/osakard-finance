@@ -89,6 +89,10 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 
 El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales en PEN mediante `POST /api/v1/simulations/annual`. Calcula cashback, membresía, otros costos y beneficio anual para pago total. Si falta evidencia, devuelve importes desconocidos como `null`. Requiere el esquema de la revisión `f832ad1c2470`, ensayada solo en PostgreSQL local. No almacena el perfil.
 
+## ETL local por eventos
+
+La [guía de MiniStack](docs/12-cloud-etl.md) explica el recorrido S3 → SQS → Lambda → PostgreSQL aislado, cómo generar el ZIP y cómo verificar reintentos con datos ficticios. La copia en `infrastructure/terraform/local` conserva el laboratorio original. El estado y el despliegue pertenecen al desarrollador fuera del repositorio. No ejecutar Terraform desde la copia.
+
 ## Catálogo bancario
 
 | Ruta | Uso |

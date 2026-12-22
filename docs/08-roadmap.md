@@ -363,11 +363,9 @@ arquitectura Cloud y análisis de datos.
 
 Actividades Cloud:
 
-- [ ] Evaluar disponibilidad de LocalStack.
-- [ ] Configurar laboratorio AWS simulado.
-- [ ] Implementar almacenamiento de objetos.
-- [ ] Implementar procesamiento por eventos.
-- [ ] Evaluar integración con colas.
+- [x] Configurar laboratorio local MiniStack con S3, SQS, IAM, Lambda y CloudWatch mediante Terraform (validación del desarrollador).
+- [x] Implementar el [adaptador de eventos del ETL](12-cloud-etl.md) con datos ficticios y verificarlo en aislamiento.
+- [ ] Desplegar personalmente el paquete y verificar el recorrido completo, permisos efectivos, logs y reentregas en MiniStack.
 - [ ] Automatizar procesos ETL.
 - [ ] Documentar arquitectura AWS.
 
