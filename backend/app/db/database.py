@@ -4,7 +4,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, URL
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.orm import sessionmaker
+
+from backend.app.db.base import Base
 
 
 # Load environment variables
@@ -42,11 +44,6 @@ SessionLocal = sessionmaker(
     autoflush=False,
     autocommit=False
 )
-
-
-# Base class for database models
-class Base(DeclarativeBase):
-    pass
 
 
 # Database session dependency
