@@ -6,7 +6,7 @@ from sqlalchemy import event, func, select
 
 from backend.app.models import Bank, CardVersion, CreditCard, DataSource, EtlRun
 from pipelines.admin import deactivate_card, review_capture
-from pipelines.catalog import CATALOG, SOURCES
+from pipelines.catalog import SOURCES
 from pipelines.load import load_catalog
 
 pytestmark = pytest.mark.integration
@@ -44,8 +44,9 @@ def sample():
                 retrieved_at="2024-01-01T00:00:00Z", locator="Fixture")
 
 
-def test_snapshot_replay(db_session, banks, client):
-    data = CATALOG.read_bytes()
+def test_snapshot_replay(db_session, banks, client, sample):
+    data = payload(*(sample | dict(bank=bank, source_url=url, name=f"Fixture {i}")
+                     for bank, url in SOURCES.items() for i in range(5)))
     first = load_catalog(db_session, data)
     assert first.status == "success" and first.records_inserted == 25
     second = load_catalog(db_session, data)
