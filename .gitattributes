@@ -1,0 +1,4 @@
+# Match the original Windows lab sources and Terraform-generated lockfile.
+infrastructure/terraform/local/*.tf text eol=crlf
+infrastructure/terraform/local/lambda/*.py text eol=crlf
+infrastructure/terraform/local/.terraform.lock.hcl text eol=lf
