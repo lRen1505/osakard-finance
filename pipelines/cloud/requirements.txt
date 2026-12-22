@@ -1,0 +1,13 @@
+# Python 3.11 Lambda worker, independent of the web service.
+botocore==1.45.6
+jmespath==1.1.0
+python-dateutil==4.0.0
+urllib3==2.8.1
+tzdata==2026.6
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+pydantic==2.14.4
+annotated-types==0.8.0
+pydantic_core==2.50.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
