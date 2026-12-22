@@ -429,13 +429,11 @@ El proceso incluirá:
 4. Identificación de restricciones.
 5. Estimación de costos conocidos.
 6. Evaluación de beneficios aprovechables.
-7. Cálculo de puntuación.
+7. Exclusión de alternativas sin estimación comparable.
 8. Clasificación de alternativas.
 9. Generación de explicaciones.
 
-Los criterios y ponderaciones definitivos
-se establecerán durante el desarrollo del
-motor de recomendación.
+El [motor de B5](11-recommendations.md) reutiliza el catálogo y la simulación anual. Ordena por beneficio neto estimado, coincidencias de preferencias, menor costo y finalmente identificador. Devuelve hasta tres alternativas o se abstiene. El perfil se procesa en memoria.
 
 El algoritmo no utilizará información
 crediticia privada ni garantizará la

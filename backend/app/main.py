@@ -6,6 +6,7 @@ from backend.app.api.v1.banks import router as banks_router
 from backend.app.api.v1.catalog import router as catalog_router
 from backend.app.api.v1.credit_cards import router as credit_cards_router
 from backend.app.api.v1.financial_data import router as financial_data_router
+from backend.app.api.v1.recommendations import router as recommendations_router
 from backend.app.api.v1.simulations import router as simulations_router
 from backend.app.schemas.health import HealthResponse
 
@@ -25,6 +26,7 @@ app = FastAPI(
 
 
 # Register routers
+app.include_router(recommendations_router, prefix="/api/v1")
 app.include_router(simulations_router, prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(financial_data_router, prefix="/api/v1")
