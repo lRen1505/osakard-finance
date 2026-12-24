@@ -1,0 +1,40 @@
+name: osakard-cloud-runtime
+services:
+  ministack:
+    image: ministackorg/ministack@sha256:4c4a2538c44e7c15e1547f21ab3f3d42c744ca7756f06d7e7ebd01942e0e0ef7
+    platform: linux/amd64
+    pull_policy: never
+    container_name: osakard-ministack-runtime
+    stop_grace_period: 2m
+    restart: "no"
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      LAMBDA_EXECUTOR: docker
+      LAMBDA_STRICT: "1"
+      DOCKER_NETWORK: osakard-cloud-runtime
+      # Preload the alias locally. Missing tags must never resolve to public ECR.
+      MINISTACK_IMAGE_PREFIX: "127.0.0.1:1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      PERSIST_STATE: "1"
+      STATE_DIR: /data/ministack-state
+      S3_PERSIST: "1"
+      S3_DATA_DIR: /data/s3
+    volumes:
+      - type: volume
+        source: state
+        target: /data
+        volume:
+          nocopy: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+volumes:
+  state:
+    external: true
+    name: osakard-ministack-data
+networks:
+  default:
+    name: osakard-cloud-runtime
