@@ -16,6 +16,8 @@ Plataforma inteligente de recomendación y análisis de productos financieros.
 
 </div>
 
+El frontend del MVP permite explorar, comparar y simular tarjetas con los contratos de FastAPI. [Probar la demostración local en Windows](frontend/README.md)
+
 ---
 
 ## 📌 Sobre el proyecto
