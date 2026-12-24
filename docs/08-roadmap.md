@@ -365,7 +365,9 @@ Actividades Cloud:
 
 - [x] Configurar laboratorio local MiniStack con S3, SQS, IAM, Lambda y CloudWatch mediante Terraform (validación del desarrollador).
 - [x] Implementar el [adaptador de eventos del ETL](12-cloud-etl.md) con datos ficticios y verificarlo en aislamiento.
-- [ ] Desplegar personalmente el paquete y verificar el recorrido completo, permisos efectivos, logs y reentregas en MiniStack.
+- [x] Desplegar el ZIP y confirmar la activación de Lambda desde S3 y SQS (desarrollador). La importación falló en Alpine.
+- [x] Validar la importación en [Lambda Python 3.11](13-ministack-runtime.md) y la conectividad local desde Docker.
+- [ ] Activar el ejecutor Docker estricto, verificar persistencia tras reinicio, permisos, logs, escrituras ficticias y reentregas.
 - [ ] Automatizar procesos ETL.
 - [ ] Documentar arquitectura AWS.
 

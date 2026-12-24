@@ -18,6 +18,8 @@ El laboratorio original empaqueta solo `lambda/lambda_function.py`. Ese manejado
 
 ## Despliegue manual por el desarrollador
 
+Para el laboratorio ya desplegado, seguir la [guía de cambio de ejecutor](13-ministack-runtime.md). Los pasos siguientes corresponden a la instalación inicial.
+
 1. Confirmar desde el entorno donde ejecutará Python que MiniStack y PostgreSQL son alcanzables en los puertos indicados. El loopback de un contenedor puede diferir del host Windows. Si la red privada no permite ambas conexiones, detenerse y revisar el laboratorio. No exponer puertos públicamente ni recurrir a servicios reales.
 2. En la raíz del repositorio con Python 3.11, ejecutar `python -m pipelines.cloud.package`. El proceso instala dependencias en un directorio temporal y crea `.lambda-build/cloud-etl.zip` para Linux x86_64. En Linux x86_64 con Python 3.11 ejecutar también `python -m pipelines.cloud.check_package`. No ejecutar la comprobación de binarios Linux en Windows. CI hace ambas operaciones sin publicar el ZIP.
 3. Solo en el laboratorio propietario, preparar el cambio de la función existente `osakard-etl-test`. Apuntar `filename` al ZIP generado, usar `filebase64sha256` del mismo archivo y handler `pipelines.cloud.worker.lambda_handler`. Evitar que `archive_file` sobrescriba ese paquete. Conservar Python 3.11, arquitectura x86_64, rol y mapping. No cambiar el bucket o la cola. Revisar el tiempo y memoria observados durante el arranque en frío.

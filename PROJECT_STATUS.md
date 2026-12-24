@@ -6,7 +6,9 @@ La API integrada en `develop` permite listar bancos y tarjetas activos, consulta
 
 El [PR #10](https://github.com/lRen1505/osakard-finance/pull/10) integró B5 mediante `d6c796a`. El desarrollador informó que validó el laboratorio MiniStack persistente. El asistente verificó por SHA-256 las ocho fuentes copiadas, incluido el lockfile, y ejecutó `terraform fmt -check`. La copia conserva el manejador de diagnóstico. El [nuevo adaptador](docs/12-cloud-etl.md) se empaqueta aparte y solo acepta el banco ficticio del laboratorio.
 
-Pasaron 324 pruebas y `pip check`. Los cinco casos nuevos de integración se repitieron en PostgreSQL 16 local con rollback y las 13 tablas de negocio quedaron vacías. Se simularon los eventos y la lectura del objeto. La firma se verificó sin enviar solicitudes. No se ejecutó Terraform contra el estado, ni se desplegó la Lambda ni se realizó la prueba integral. Estas dos últimas actividades corresponden al desarrollador. Las 25 tarjetas siguen pendientes.
+Pasaron 324 pruebas y `pip check`. Los cinco casos nuevos de integración se repitieron en PostgreSQL 16 local con rollback y las 13 tablas de negocio quedaron vacías. Se simularon los eventos y la lectura del objeto. La firma se verificó sin enviar solicitudes. El desarrollador desplegó el ZIP y confirmó la activación de Lambda. La importación falló por incompatibilidad entre Python 3.13 sobre Alpine y las extensiones para Python 3.11 con glibc.
+
+En el PR #11 pasaron 332 pruebas y pip check. El asistente comprobó el hash del ZIP instalado, su importación en Python 3.11.18 con glibc 2.26, el socket en un contenedor desechable, salud HTTP y negociación PostgreSQL desde Docker. El inventario mostró dos mensajes en vuelo y ninguna ejecución del adaptador. Quedan pendientes el [cambio de ejecutor](docs/13-ministack-runtime.md), la persistencia tras reinicio y el ensayo integral con reentrega. Las 25 tarjetas siguen pendientes.
 
 ## B5 · Recomendaciones
 

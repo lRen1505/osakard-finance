@@ -91,7 +91,7 @@ El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales 
 
 ## ETL local por eventos
 
-La [guía de MiniStack](docs/12-cloud-etl.md) explica el recorrido S3 → SQS → Lambda → PostgreSQL aislado, cómo generar el ZIP y cómo verificar reintentos con datos ficticios. La copia en `infrastructure/terraform/local` conserva el laboratorio original. El estado y el despliegue pertenecen al desarrollador fuera del repositorio. No ejecutar Terraform desde la copia.
+Para el ZIP desplegado, seguir la [guía del ejecutor Docker](docs/13-ministack-runtime.md). La [guía de MiniStack](docs/12-cloud-etl.md) explica el recorrido S3 → SQS → Lambda → PostgreSQL aislado, cómo generar el ZIP y cómo verificar reintentos con datos ficticios. La copia en `infrastructure/terraform/local` conserva el laboratorio original. El estado y el despliegue pertenecen al desarrollador fuera del repositorio. No ejecutar Terraform desde la copia.
 
 ## Catálogo bancario
 
