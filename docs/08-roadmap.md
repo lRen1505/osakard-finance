@@ -367,7 +367,7 @@ Actividades Cloud:
 - [x] Implementar el [adaptador de eventos del ETL](12-cloud-etl.md) con datos ficticios y verificarlo en aislamiento.
 - [x] Desplegar el ZIP y confirmar la activación de Lambda desde S3 y SQS (desarrollador). La importación falló en Alpine.
 - [x] Validar la importación en [Lambda Python 3.11](13-ministack-runtime.md) y la conectividad local desde Docker.
-- [ ] Activar el ejecutor Docker estricto, verificar persistencia tras reinicio, permisos, logs, escrituras ficticias y reentregas.
+- [x] Validar el recorrido integral con el ejecutor Docker estricto, la deduplicación, la reentrega y la persistencia tras un reinicio ordenado de MiniStack 1.6.2 (ensayo del desarrollador). [Resultados](13-ministack-runtime.md#resultado-del-ensayo-local)
 - [ ] Automatizar procesos ETL.
 - [ ] Documentar arquitectura AWS.
 

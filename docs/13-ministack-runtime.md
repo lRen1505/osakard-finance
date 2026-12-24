@@ -8,6 +8,20 @@ Verificamos en el código instalado de [MiniStack](https://ministack.org/docs/co
 
 La persistencia de objetos S3 es independiente de los metadatos. MiniStack guarda los servicios cargados durante lifespan.shutdown. Lambda guarda además el código en lambda-blobs. Observamos iam.json y s3.json, sin instantáneas de SQS ni Lambda. Los logs muestran guardado de IAM el 22/12/2026 a las 06:42:31 UTC y cargas a las 06:42:32 y el 23/12 a las 21:37:54 sin otro cierre registrado. El contenedor antiguo con sufijo -old tampoco tenía el montaje /data. Un cierre interrumpido, otro volumen o una instantánea incompleta podrían explicar pérdidas. No se demostró la causa ni que el rol estuviera en la instantánea. Comparar siempre con la misma cuenta, región y volumen.
 
+## Resultado del ensayo local
+
+El desarrollador completó el ensayo en MiniStack 1.6.2 con el ejecutor Docker estricto. El respaldo en frío y las instantáneas del volumen activo pasaron la comprobación `Snapshots OK`.
+
+| Evento | Ejecución ETL | Resultado en PostgreSQL |
+|---|---|---|
+| Primera carga | 43 · `success` | 1 inserción y 0 rechazos. `fixture-sample` quedó inactiva con una única versión `pending` vinculada a la ejecución 43. |
+| Mismo contenido con una clave nueva | 44 · `success` | 0 inserciones y 0 rechazos. Se conservó la versión vinculada a la ejecución 43. |
+| Misma clave y mismo ETag | Lambda se invocó otra vez | El número de ejecuciones y de versiones permaneció igual. |
+
+Tras detener y arrancar MiniStack de forma ordenada, el servicio volvió a `healthy`. `Test-LabInventory` confirmó el inventario y el ZIP. SQS mostró 0 mensajes visibles y 0 en vuelo. S3 conservó el ETag. PostgreSQL permaneció activo durante el reinicio de MiniStack y conservó los resultados.
+
+El ensayo cubre el laboratorio local y un apagado ordenado. AWS real y la recuperación tras un apagado abrupto quedan fuera de su alcance. La causa de la pérdida anterior de recursos sigue indeterminada.
+
 ## 1. Preverificación sin despliegue
 
 Usar una sesión PowerShell nueva y dedicada. Ejecutar cada bloque por separado. Ante cualquier error detenerse. El script usa credenciales ficticias en ese proceso. No ejecutar Terraform ni cambiar su estado. No usar down, prune o dos escritores sobre /data.

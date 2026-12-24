@@ -61,4 +61,4 @@ JOIN data_sources s ON s.source_id = v.source_id
 WHERE b.slug = 'fixture-bank';
 ```
 
-En una base inicialmente vacía se espera una versión pendiente y una tarjeta inactiva. Reenviar el mismo archivo sin cambios con la misma clave y ETag debe devolver la ejecución previa. Repetir con otra clave debe generar otra ejecución sin duplicar la versión. Si faltan permisos o la conectividad falla, revisar los eventos y registros locales antes de reintentar. No se ha realizado este despliegue ni esta prueba integral desde Codex.
+En una base inicialmente vacía se espera una versión pendiente y una tarjeta inactiva. Reenviar el mismo archivo sin cambios con la misma clave y ETag debe devolver la ejecución previa. Repetir con otra clave debe generar otra ejecución sin duplicar la versión. Si faltan permisos o la conectividad falla, revisar los eventos y registros locales antes de reintentar. El desarrollador confirmó este comportamiento con el ejecutor Docker estricto. [Resultados del ensayo](13-ministack-runtime.md#resultado-del-ensayo-local)
