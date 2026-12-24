@@ -2,6 +2,12 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B6 · Frontend del MVP
+
+El PR #11 se integró en `develop` mediante `e6d7478`. B6 incorpora React, Vite y Tailwind con catálogo paginado, detalle y fuentes, comparación de dos o tres publicaciones, perfil temporal, recomendaciones explicadas y simulación anual en PEN. Las pantallas utilizan los contratos existentes de FastAPI. Las 25 tarjetas reales continúan pendientes de validación.
+
+La compilación de producción pasó. Se ejecutaron seis pruebas Playwright con Edge en Windows, tres recorridos en 1366 × 900 y los mismos tres en 390 × 844. Las pruebas financieras consultaron FastAPI con siete tarjetas ficticias y SQLite temporal. La prueba de recuperación simuló carga, error y lista vacía. También pasaron las 332 pruebas del backend y `pip check`. La validación móvil utilizó un viewport emulado. [Prueba personal en Windows](frontend/README.md)
+
 ## Integración local del ETL antes de B6
 
 El [PR #10](https://github.com/lRen1505/osakard-finance/pull/10) integró B5 mediante `d6c796a`. El desarrollador informó que validó el laboratorio MiniStack persistente. El asistente verificó por SHA-256 las ocho fuentes copiadas, incluido el lockfile, y ejecutó `terraform fmt -check`. La copia conserva el manejador de diagnóstico. El [nuevo adaptador](docs/12-cloud-etl.md) se empaqueta aparte y solo acepta el banco ficticio del laboratorio.
