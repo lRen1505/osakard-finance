@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -30,6 +30,7 @@ def slugify(name: str) -> str:
 
 class Observation(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, frozen=True)
+    sources: ClassVar[dict[str, str]] = SOURCES
 
     bank: str
     name: str = Field(min_length=1, max_length=150)
@@ -59,7 +60,7 @@ class Observation(BaseModel):
 
     @model_validator(mode="after")
     def check_origin(self):
-        if SOURCES.get(self.bank) != self.source_url or not self.slug or len(self.slug) > 150:
+        if self.sources.get(self.bank) != self.source_url or not self.slug or len(self.slug) > 150:
             raise ValueError("Unknown source or invalid key")
         if self.retrieved_at > datetime.now(UTC):
             raise ValueError("Future observation")
@@ -85,7 +86,7 @@ class Batch:
     duplicates: int
 
 
-def extract(payload: bytes) -> Batch:
+def extract(payload: bytes, *, model: type[Observation] = Observation) -> Batch:
     records = json.loads(payload.decode("utf-8-sig"))
     if not isinstance(records, list) or not records:
         raise ValueError("Expected a nonempty list")
@@ -93,7 +94,7 @@ def extract(payload: bytes) -> Batch:
     rejected = []
     for index, raw in enumerate(records, 1):
         try:
-            row = Observation.model_validate(raw)
+            row = model.model_validate(raw)
         except ValidationError:
             rejected.append((index, "invalid_format"))
             continue

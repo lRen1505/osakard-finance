@@ -13,7 +13,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.app.db.database import Base
+from backend.app.db.base import Base
 
 if TYPE_CHECKING:
     from backend.app.models.data_quality_issue import DataQualityIssue

@@ -37,7 +37,9 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: |
+            backend/requirements.txt
+            pipelines/cloud/requirements.txt
 
       - name: Check Python version
         run: python --version
@@ -48,6 +50,20 @@ jobs:
       - name: Check dependencies
         id: dependency_check
         run: python -m pip check
+
+      - name: Check local ETL package without deploying
+        run: |
+          python -m pipelines.cloud.package
+          python -m pipelines.cloud.check_package
+
+      - name: Test the ZIP inside Lambda Python 3.11 without network
+        run: |
+          image=$(cat infrastructure/ministack/runtime-image.txt)
+          docker run --rm --network none --platform linux/amd64 \
+            --entrypoint /var/lang/bin/python3.11 \
+            --mount "type=bind,source=$PWD/.lambda-build/cloud-etl.zip,target=/bundle.zip,readonly" \
+            --mount "type=bind,source=$PWD/infrastructure/ministack/probe.py,target=/probe.py,readonly" \
+            "$image" -I -S -B /probe.py
 
       - name: Run unit tests
         run: python -m pytest -m unit -W error

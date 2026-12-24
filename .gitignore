@@ -262,3 +262,23 @@ Thumbs.db
 
 # LocalStack
 .localstack/
+
+# Local infrastructure and generated Lambda bundles
+**/.terraform/
+*.tfstate*
+*.tfplan*
+*.plan
+*.tfvars*
+*.auto.tfvars*
+*.zip
+*.tfbackend
+*.pem
+*.key
+crash*.log
+/.lambda-build/
+/infrastructure/terraform/local/*
+!/infrastructure/terraform/local/*.tf
+!/infrastructure/terraform/local/.terraform.lock.hcl
+!/infrastructure/terraform/local/lambda/
+/infrastructure/terraform/local/lambda/*
+!/infrastructure/terraform/local/lambda/lambda_function.py

@@ -1,0 +1,13 @@
+[
+  {
+    "bank": "fixture-bank",
+    "name": "Fixture Sample",
+    "network": "Visa",
+    "currency": "PEN",
+    "annual_fee": "1.00",
+    "monthly_spend": null,
+    "source_url": "https://example.invalid/catalog",
+    "locator": "Synthetic integration sample",
+    "retrieved_at": "2024-01-01T00:00:00Z"
+  }
+]

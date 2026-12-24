@@ -16,7 +16,7 @@ from backend.app.services.data_quality_issue_service import DataQualityIssueServ
 from backend.app.services.data_source_service import DataSourceService
 from backend.app.services.etl_run_service import EtlRunService
 from backend.app.services.financial_product_service import FinancialProductService
-from pipelines.catalog import Observation, extract
+from pipelines.catalog import Batch, Observation, extract
 
 
 def conditions(row: Observation, source_id: int) -> FinancialConditionsCreate:
@@ -76,7 +76,10 @@ def stage(db: Session, row: Observation, run_id: int) -> str:
 
 
 def load_catalog(db: Session, payload: bytes) -> EtlRun:
-    batch = extract(payload)
+    return load_batch(db, extract(payload))
+
+
+def load_batch(db: Session, batch: Batch) -> EtlRun:
     runs = EtlRunService(db)
     issues = DataQualityIssueService(db)
     with db.begin_nested():

@@ -1,0 +1,1 @@
+docker.io/amazon/aws-lambda-python@sha256:dd2f8689df1e68a7de360e20ed526a49eb299e9c94f6d631ab3aa6fc17819706

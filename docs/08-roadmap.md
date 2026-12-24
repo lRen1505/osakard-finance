@@ -363,11 +363,11 @@ arquitectura Cloud y análisis de datos.
 
 Actividades Cloud:
 
-- [ ] Evaluar disponibilidad de LocalStack.
-- [ ] Configurar laboratorio AWS simulado.
-- [ ] Implementar almacenamiento de objetos.
-- [ ] Implementar procesamiento por eventos.
-- [ ] Evaluar integración con colas.
+- [x] Configurar laboratorio local MiniStack con S3, SQS, IAM, Lambda y CloudWatch mediante Terraform (validación del desarrollador).
+- [x] Implementar el [adaptador de eventos del ETL](12-cloud-etl.md) con datos ficticios y verificarlo en aislamiento.
+- [x] Desplegar el ZIP y confirmar la activación de Lambda desde S3 y SQS (desarrollador). La importación falló en Alpine.
+- [x] Validar la importación en [Lambda Python 3.11](13-ministack-runtime.md) y la conectividad local desde Docker.
+- [x] Validar el recorrido integral con el ejecutor Docker estricto, la deduplicación, la reentrega y la persistencia tras un reinicio ordenado de MiniStack 1.6.2 (ensayo del desarrollador). [Resultados](13-ministack-runtime.md#resultado-del-ensayo-local)
 - [ ] Automatizar procesos ETL.
 - [ ] Documentar arquitectura AWS.
 
