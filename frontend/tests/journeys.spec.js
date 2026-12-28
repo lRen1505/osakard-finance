@@ -1,5 +1,17 @@
 import {test,expect} from '@playwright/test'
 
+test('el separador une la red informada y la membresía', async ({page}) => {
+  await page.route('**/api/v1/catalog/cards?*', async route => {
+    const response = await route.fetch()
+    const catalog = await response.json()
+    catalog.items[0].card.payment_network = 'Red de prueba'
+    await route.fulfill({response, json:catalog})
+  })
+  await page.goto('/#catalogo')
+  const card = page.getByRole('article').filter({has:page.getByRole('heading',{name:'Tarjeta ficticia 1',exact:true})})
+  await expect(card.locator('p')).toHaveText('Red de prueba · Membresía: Sin cobro base')
+})
+
 test('catálogo, páginas, filtros, detalle y comparación de dos o tres',async ({page}) => {
   await page.goto('/#catalogo')
   await expect(page.getByText('Demostración local', {exact:false})).toBeVisible()
@@ -17,6 +29,7 @@ test('catálogo, páginas, filtros, detalle y comparación de dos o tres',async 
   await page.getByRole('button',{name:'Buscar'}).click()
   await expect(page.getByRole('article')).toHaveCount(1)
   await expect(page.getByRole('article')).toContainText('Tarjeta ficticia 1')
+  await expect(page.getByRole('article').locator('p')).toHaveText('Membresía: Sin cobro base')
   await page.getByRole('button',{name:'Limpiar filtros'}).click()
   await page.getByLabel('Nombre de la tarjeta').fill('inexistente')
   await page.getByRole('button',{name:'Buscar'}).click()

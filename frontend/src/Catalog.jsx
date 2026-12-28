@@ -33,7 +33,7 @@ export function Catalog({ selection, toggle }) {
   <p aria-live="polite">{selection.length} de 3 seleccionadas · <a href="#comparar">Ver comparación</a></p>
   <Resource state={results}>{data => <>{data.items.length ? <div className="cards">{data.items.map(item => {
     const id = item.card.card_id, checked = selection.some(s => s.id === id)
-    return <article className="panel" key={id}><small>{item.bank.name}</small><h2><a href={'#tarjeta/'+id}>{item.card.name}</a></h2><p>{item.card.payment_network} · Membresía: {label(item.membership)}</p><label className="choice"><input type="checkbox" checked={checked} disabled={!checked && selection.length >= 3} onChange={() => toggle(id,item.card.name)}/>Comparar {item.card.name}</label></article>
+return <article className="panel" key={id}><small>{item.bank.name}</small><h2><a href={'#tarjeta/'+id}>{item.card.name}</a></h2><p>{[item.card.payment_network?.trim(), 'Membresía: ' + label(item.membership)].filter(Boolean).join(' · ')}</p><label className="choice"><input type="checkbox" checked={checked} disabled={!checked && selection.length >= 3} onChange={() => toggle(id,item.card.name)}/>Comparar {item.card.name}</label></article>
   })}</div> : <div className="panel"><h2>{Object.keys(filters).length ? 'Sin coincidencias' : 'Aún no hay tarjetas publicadas'}</h2><p>{Object.keys(filters).length ? 'Prueba con otro nombre o limpia los filtros.' : 'Aquí aparecerán las tarjetas con condiciones revisadas. Puedes explorar el cuestionario mientras tanto.'}</p></div>}
     <nav aria-label="Paginación"><button disabled={!page} onClick={() => setPage(page-1)}>Anterior</button><span>Página {page+1}</span><button disabled={!data.has_more} onClick={() => setPage(page+1)}>Siguiente</button></nav></>}</Resource></>
 }
