@@ -2,6 +2,10 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B7 · CI del frontend
+
+El PR #12 integró B6 en `develop` mediante `2af9bd5`. El PR #13 añade un workflow independiente para el frontend. En Ubuntu 24.04 pasaron `npm ci`, la compilación de producción y ocho pruebas Playwright con Chromium headless 161.0.8219.4. Se ejecutaron los cuatro recorridos en escritorio y en un viewport móvil emulado con la API de demostración y SQLite temporal. La ejecución local en Windows usa Edge. [Log del primer ensayo del PR](https://github.com/lRen1505/osakard-finance/actions/runs/52243316064)
+
 ## B6 · Frontend del MVP
 
 El PR #11 se integró en `develop` mediante `e6d7478`. B6 incorpora React, Vite y Tailwind con catálogo paginado, detalle y fuentes, comparación de dos o tres publicaciones, perfil temporal, recomendaciones explicadas y simulación anual en PEN. Las pantallas utilizan los contratos existentes de FastAPI. Las 25 tarjetas reales continúan pendientes de validación.
