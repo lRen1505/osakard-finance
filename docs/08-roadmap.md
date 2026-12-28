@@ -294,7 +294,7 @@ Actividades:
   - [ ] Inspeccionar el contenido del XML.
   - [x] Confirmar que el fallo unitario de `7fd3363` mantiene el job en Failure, permite ejecutar integración y la suite completa y publica el artifact ([#3 · 49479199236](https://github.com/lRen1505/osakard-finance/actions/runs/49479199236)).
   - [x] Restaurar las 61 pruebas originales en `41663ca` y confirmar Success con artifact ([#4 · 49479929848](https://github.com/lRen1505/osakard-finance/actions/runs/49479929848)). Consultar las [evidencias y límites de acceso al XML y los logs](../PROJECT_STATUS.md#simulación-controlada-y-recuperación).
-- [ ] Automatizar pruebas del frontend.
+- [x] Automatizar la instalación con lockfile, el build de Vite y ocho pruebas del frontend en Ubuntu con Chromium y la API de demostración. [PR #13](https://github.com/lRen1505/osakard-finance/pull/13)
 - [ ] Configurar controles de seguridad.
   - [x] Verificar el [Ruleset de main y develop](https://github.com/lRen1505/osakard-finance/rules/29635945) con PR obligatorio, rama actualizada y `Backend Tests` requerido.
   - [x] Fijar las tres acciones por SHA completo y conservar permisos mínimos.
