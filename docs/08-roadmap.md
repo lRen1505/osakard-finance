@@ -251,18 +251,20 @@ La suite inicial cubrió 31/31 casos funcionales planificados y cuatro adicional
 
 Actividades del frontend:
 
-- [ ] Configurar React y Vite.
-- [ ] Configurar Tailwind CSS.
-- [ ] Diseñar la identidad visual.
-- [ ] Implementar página de inicio.
-- [ ] Implementar catálogo.
-- [ ] Implementar detalle de tarjetas.
-- [ ] Implementar comparador.
-- [ ] Implementar cuestionario financiero.
-- [ ] Implementar pantalla de resultados.
-- [ ] Implementar simulador financiero.
-- [ ] Integrar frontend y backend.
-- [ ] Validar diseño responsive.
+- [x] Configurar React y Vite.
+- [x] Configurar Tailwind CSS.
+- [x] Diseñar la identidad visual.
+- [x] Implementar página de inicio.
+- [x] Implementar catálogo.
+- [x] Implementar detalle de tarjetas.
+- [x] Implementar comparador.
+- [x] Implementar cuestionario financiero.
+- [x] Implementar pantalla de resultados.
+- [x] Implementar simulador financiero.
+- [x] Integrar frontend y backend.
+- [x] Validar diseño responsive.
+
+B6 se verificó con seis pruebas de navegador en dos tamaños de pantalla, FastAPI con SQLite local y una compilación de producción. La demostración usa tarjetas ficticias. [Guía de ejecución](../frontend/README.md)
 
 Entregables:
 
