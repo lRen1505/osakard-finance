@@ -58,8 +58,8 @@ class DataSource(Base):
     source_url: Mapped[str] = mapped_column(Text)
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     published_date: Mapped[date | None] = mapped_column(Date)
-    content_hash: Mapped[str | None] = mapped_column(String(64))
-    notes: Mapped[str | None] = mapped_column(Text)
+    content_hash: Mapped[str | None] = mapped_column(String(64), deferred=True)
+    notes: Mapped[str | None] = mapped_column(Text, deferred=True)
 
     versions: Mapped[list["CardVersion"]] = relationship(
         back_populates="source", passive_deletes="all"

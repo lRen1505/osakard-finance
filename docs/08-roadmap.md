@@ -303,7 +303,8 @@ Actividades:
   - [ ] Verificar la primera revisión de Dependabot en la rama predeterminada y la cancelación de ejecuciones solapadas en una misma referencia.
   - [x] Incorporar RLS y revocaciones de privilegios sobre tablas y secuencias en las migraciones del catálogo.
   - [x] Validar manualmente RLS y privilegios de acceso en Supabase (verificación del desarrollador).
-  - [ ] Completar la separación de roles de mínimo privilegio.
+  - [x] Definir logins separados para API y ETL y verificar sus permisos efectivos, secuencias y RLS con datos ficticios en PostgreSQL 16 desechable. [Ensayo reproducible](../scripts/verify_database_roles.py)
+  - [ ] Aprovisionar y validar los roles en el entorno de destino con autorización independiente.
 - [ ] Configurar base de datos Cloud.
 - [ ] Desplegar backend en Vercel.
 - [ ] Desplegar frontend en Vercel.

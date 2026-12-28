@@ -2,6 +2,20 @@
 
 La API integrada en `develop` permite listar bancos y tarjetas activos, consultar el detalle por ID y filtrar las tarjetas por banco.
 
+## B7 · Roles de PostgreSQL
+
+Desde el merge `c678ea5` del PR #13, el bloque de permisos define dos logins de ejecución en un script de administración separado de Alembic. En PostgreSQL 16.16 desechable, el propietario aplicó las migraciones y preparó datos ficticios. FastAPI y el ETL usaron conexiones autenticadas con sus respectivos logins. Las credenciales aleatorias duran un ensayo.
+
+| Rol | Operaciones observadas |
+|---|---|
+| `osakard_api` | Catálogo y evidencia vigentes visibles. Versiones pendientes y vencidas ocultas en SQL y HTTP. Escrituras, notas internas e historial operativo denegados. |
+| `osakard_etl` | Creación de tarjeta inactiva, versión pendiente, membresía, exoneración, ejecución e incidencia. Reentrega idempotente y deduplicación verificadas. Aprobación, publicación y modificación de costos publicados denegadas. |
+| Ambos | RLS activo, autenticación incorrecta rechazada, DDL y elevación denegados. El ETL obtuvo claves por IDENTITY y ambos carecieron de privilegios directos sobre las secuencias. |
+
+Para reproducir desde la raíz con Docker local y el entorno Python del backend, ejecutar `python -m scripts.verify_database_roles`. El script usa un contenedor nuevo, almacenamiento temporal y un puerto loopback asignado por Docker. Backend CI incorpora el mismo ensayo. Las 332 pruebas del backend y `pip check` también pasaron localmente.
+
+El [SQL de permisos](infrastructure/postgresql/runtime_roles.sql) presupone una base dedicada con el esquema migrado y roles nuevos. Revoca a PUBLIC la creación de tablas temporales en esa base. El permiso de bloqueo sobre bancos, tarjetas y versiones tiene una política que impide cambiar la fila. El ETL puede actualizar metadatos de ejecuciones para registrar el resultado y la identidad de reentregas. La aplicación en el destino, la provisión de credenciales y la validación de los permisos heredados del proveedor requieren una etapa autorizada.
+
 ## B7 · CI del frontend
 
 El PR #12 integró B6 en `develop` mediante `2af9bd5`. El PR #13 añade un workflow independiente para el frontend. En Ubuntu 24.04 pasaron `npm ci`, la compilación de producción y ocho pruebas Playwright con Chromium headless 161.0.8219.4. Se ejecutaron los cuatro recorridos en escritorio y en un viewport móvil emulado con la API de demostración y SQLite temporal. La ejecución local en Windows usa Edge. [Log del primer ensayo del PR](https://github.com/lRen1505/osakard-finance/actions/runs/52243316064)
