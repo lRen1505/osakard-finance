@@ -1,0 +1,229 @@
+"""Run from the repository root: python -m scripts.verify_database_roles."""
+import json
+import os
+import secrets
+import subprocess
+import time
+from contextlib import contextmanager
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+
+import dotenv
+import psycopg
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from psycopg import sql
+from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import sessionmaker
+
+ROOT = Path(__file__).resolve().parents[1]
+DATABASE = "role_verification"
+API = "osakard_api"
+ETL = "osakard_etl"
+
+
+def docker(*args, env=None):
+    return subprocess.check_output(["docker", *args], text=True, env=env).strip()
+
+
+@contextmanager
+def disposable_postgres(password):
+    endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}")
+    if os.getenv("DOCKER_HOST") or not endpoint.startswith(("npipe://", "unix://")):
+        raise RuntimeError("A local Docker socket is required")
+    container = docker("run", "-d", "--name", "osakard-roles-" + uuid4().hex,
+                       "--tmpfs", "/var/lib/postgresql/data", "-p", "127.0.0.1::5432",
+                       "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_DB=" + DATABASE,
+                       "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
+                       "postgres:16", env={**os.environ, "POSTGRES_PASSWORD": password})
+    try:
+        binding = docker("port", container, "5432/tcp")
+        host, port = binding.split(":")
+        if host != "127.0.0.1" or port == "55432":
+            raise RuntimeError("Unexpected port binding")
+        options = dict(host=host, port=int(port), dbname=DATABASE, connect_timeout=2,
+                       sslmode="disable", passfile=os.devnull)
+        for _ in range(100):
+            try:
+                with psycopg.connect(**options, user="postgres", password=password) as admin:
+                    version = admin.execute("SHOW server_version_num").fetchone()[0]
+                break
+            except psycopg.OperationalError:
+                time.sleep(0.3)
+        else:
+            raise RuntimeError("Disposable database did not become ready")
+        assert int(version) // 10000 == 16
+        print("PostgreSQL", version, "on disposable loopback binding")
+        yield options
+    finally:
+        docker("rm", "-f", "-v", container)
+
+
+def provision(admin, passwords):
+    from backend.app.db.database import engine
+    assert engine.url.username == API
+    output = StringIO()
+    config = Config(str(ROOT / "alembic.ini"), output_buffer=output)
+    command.upgrade(config, "head", sql=True)
+    admin.execute("CREATE ROLE anon; CREATE ROLE authenticated")
+    admin.execute(output.getvalue())
+    admin.execute((ROOT / "infrastructure/postgresql/runtime_roles.sql").read_text("utf8"))
+    for role in (API, ETL):
+        admin.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+            sql.Identifier(role), sql.Literal(passwords[role])))
+    # Historical states are fixtures installed by the owner before either runtime login.
+    admin.execute("""
+        INSERT INTO banks(name,slug) VALUES ('Fixture bank','fixture-bank');
+        INSERT INTO credit_cards(card_id,bank_id,name,slug)
+            SELECT n,1,'Sample '||n,'sample-'||n FROM generate_series(101,103) n;
+        INSERT INTO data_sources(source_id,source_type,publisher,source_url,retrieved_at)
+            SELECT n,'product_document','Fixture','https://example.invalid',now()
+            FROM generate_series(101,103) n;
+        INSERT INTO card_versions(version_id,card_id,source_id,version_number,observed_at,
+                                  validation_status,published_at,effective_to)
+            SELECT n,n,n,1,now(),CASE WHEN n=102 THEN 'pending' ELSE 'published' END,
+                   CASE WHEN n<>102 THEN now() END, CASE WHEN n=103 THEN current_date-2 END
+            FROM generate_series(101,103) n;
+        INSERT INTO card_fees(version_id,source_id,fee_type,amount,currency,frequency,charge_method)
+            SELECT n,n,'annual_membership',0,'PEN','annual','fixed'
+            FROM generate_series(101,103) n
+    """)
+
+
+def denied(conn, statement):
+    try:
+        with conn.transaction():
+            conn.execute(statement)
+    except psycopg.errors.InsufficientPrivilege:
+        return
+    raise AssertionError("Expected insufficient privilege: " + statement)
+
+
+def verify_identity(conn, role):
+    assert conn.execute("SELECT session_user,current_user").fetchone() == (role, role)
+    assert conn.execute("""SELECT NOT(rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)
+        AND NOT EXISTS (SELECT FROM pg_auth_members WHERE member=r.oid)
+        FROM pg_roles r WHERE rolname=current_user""").fetchone() == (True,)
+    assert conn.execute("""SELECT bool_and(row_security_active(c.oid) AND
+        NOT pg_has_role(current_user, c.relowner, 'MEMBER'))
+        FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='r'""").fetchone() == (True,)
+    assert conn.execute("""SELECT count(*) FROM pg_class WHERE relkind='S'
+        AND relnamespace='public'::regnamespace
+        AND has_sequence_privilege(current_user,oid,'USAGE,SELECT,UPDATE')""").fetchone() == (0,)
+    for statement in ("CREATE SCHEMA forbidden", "CREATE TABLE public.forbidden(id int)",
+                      "CREATE TEMP TABLE forbidden(id int)", "ALTER TABLE banks DISABLE ROW LEVEL SECURITY",
+                      "ALTER ROLE CURRENT_USER BYPASSRLS", "SET ROLE postgres",
+                      "GRANT osakard_api TO osakard_etl",
+                      "SELECT nextval('card_versions_version_id_seq')",
+                      "SELECT setval('etl_runs_run_id_seq', 999)"):
+        denied(conn, statement)
+    with conn.transaction():
+        conn.execute("SET LOCAL row_security=off")
+        denied(conn, "SELECT version_id FROM card_versions")
+    print(role, "authenticated, non-owner, RLS active; privilege and DDL denials passed")
+
+
+def verify_api(conn):
+    from backend.app.main import app
+    for query in ("SELECT version_id FROM card_versions", "SELECT source_id FROM data_sources",
+                  "SELECT version_id FROM card_fees"):
+        assert conn.execute(query).fetchall() == [(101,)]
+    for query in ("SELECT notes FROM data_sources", "SELECT * FROM etl_runs",
+                  "SELECT * FROM data_quality_issues", "DELETE FROM card_versions",
+                  "UPDATE credit_cards SET is_active=true", "INSERT INTO banks DEFAULT VALUES",
+                  "TRUNCATE card_fees"):
+        denied(conn, query)
+    with TestClient(app) as client:
+        catalog = client.get("/api/v1/catalog/cards")
+        assert catalog.status_code == 200 and [i["card"]["card_id"] for i in catalog.json()["items"]] == [101]
+        for endpoint in ("/catalog/cards/{}", "/data-sources/{}", "/credit-cards/{}/versions/current"):
+            for key in (101, 102, 103):
+                assert client.get("/api/v1"+endpoint.format(key)).status_code == (200 if key==101 else 404)
+    print("API: catalog and evidence visible, pending/expired and private fields protected")
+
+
+def verify_etl(conn, engine):
+    from pipelines.cloud.events import ObjectRef
+    from pipelines.cloud.worker import consume
+
+    payload = json.loads((ROOT / "pipelines/cloud/fixture.json").read_bytes())
+    payload[0]["monthly_spend"] = "5.00"
+    payload.append({})  # Exercise incident creation in the same real batch.
+    fetch = lambda _: json.dumps(payload).encode()
+    sessions = sessionmaker(engine, autoflush=False)
+    ref = ObjectRef("incoming/fixtures/roles.json", "0"*32, None)
+    result = consume(ref, sessions, fetch)
+    assert result["status"] == "partial_success" and not result["replayed"]
+    assert consume(ref, sessions, fetch)["replayed"]
+    assert conn.execute("SELECT records_inserted, records_rejected FROM etl_runs").fetchall() == [(1, 1)]
+    assert conn.execute("SELECT status FROM data_quality_issues").fetchall() == [("open",)]
+    assert conn.execute("""SELECT c.is_active,v.validation_status,w.minimum_amount
+        FROM credit_cards c JOIN card_versions v USING(card_id) JOIN card_fees f USING(version_id)
+        JOIN waiver_rules w USING(fee_id) WHERE c.slug='fixture-sample'""").fetchone() == (False,"pending",5)
+    second_ref = ObjectRef("incoming/fixtures/another.json", "1"*32, None)
+    repeated = consume(second_ref, sessions, lambda _: json.dumps(payload[:1]).encode())
+    assert repeated["status"] == "success" and not repeated["replayed"]
+    assert conn.execute("SELECT records_inserted,records_updated FROM etl_runs WHERE run_id=%s",
+                        (repeated["run_id"],)).fetchone() == (0, 0)
+    for statement in (
+        "UPDATE card_versions SET validation_status='validated' WHERE version_id=102",
+        "UPDATE card_versions SET validation_status='published', published_at=now() WHERE version_id=102",
+        "UPDATE card_versions SET fees_verified=true WHERE version_id=102",
+        "UPDATE card_versions SET version_id=version_id WHERE version_id=102",
+        "UPDATE banks SET bank_id=bank_id WHERE bank_id=1",
+        "UPDATE credit_cards SET is_active=true WHERE slug='fixture-sample'",
+        "INSERT INTO card_versions(card_id,source_id,version_number,observed_at,validation_status,published_at)"
+        " VALUES(101,101,2,now(),'published',now())",
+        "INSERT INTO card_fees(version_id,source_id,fee_type,currency,frequency,charge_method)"
+        " VALUES(101,101,'insurance','PEN','annual','fixed')",
+        "UPDATE card_fees SET amount=0", "DELETE FROM card_versions", "SELECT * FROM alembic_version",
+    ):
+        denied(conn, statement)
+    # PostgreSQL may only warn on GRANT when the grantor lacks a grant option.
+    # Verify the recipient's effective privilege regardless of the response.
+    try:
+        conn.execute("GRANT UPDATE(status) ON etl_runs TO osakard_api")
+    except psycopg.errors.InsufficientPrivilege:
+        pass
+    assert conn.execute("SELECT has_column_privilege('osakard_api','etl_runs','status','UPDATE')").fetchone() == (False,)
+    print("ETL: staging, incident, run completion, replay, identity allocation and review denials passed")
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
+    passwords = {key: secrets.token_urlsafe(32) for key in ("postgres", API, ETL)}
+    with disposable_postgres(passwords["postgres"]) as options:
+        with patch.object(dotenv, "load_dotenv", return_value=False), patch.dict(os.environ, {
+            "DB_USER": API, "DB_PASSWORD": passwords[API], "DB_NAME": DATABASE,
+            "DB_HOST": options["host"], "DB_PORT": str(options["port"]), "DB_SSLMODE":"disable",
+        }):
+            with psycopg.connect(**options, user="postgres", password=passwords["postgres"], autocommit=True) as admin:
+                provision(admin, passwords)
+            from backend.app.db.database import engine as api_engine
+            etl_engine = create_engine(URL.create("postgresql+psycopg", ETL, passwords[ETL],
+                                       options["host"], options["port"], DATABASE), hide_parameters=True)
+            try:
+                for role in (ETL, API):
+                    try:
+                        with psycopg.connect(**options, user=role, password=secrets.token_urlsafe(32)):
+                            raise AssertionError("Endpoint accepted incorrect password")
+                    except psycopg.OperationalError as exc:
+                        if "password authentication failed" not in str(exc):
+                            raise
+                    with psycopg.connect(**options, user=role, password=passwords[role], autocommit=True) as conn:
+                        verify_identity(conn, role)
+                        if role == ETL:
+                            verify_etl(conn, etl_engine)
+                        else:
+                            verify_api(conn)
+            finally:
+                api_engine.dispose()
+                etl_engine.dispose()
+
+
+if __name__ == "__main__":
+    main()

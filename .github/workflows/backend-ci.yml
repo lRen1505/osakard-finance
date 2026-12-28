@@ -51,6 +51,9 @@ jobs:
         id: dependency_check
         run: python -m pip check
 
+      - name: Verify API and ETL permissions in disposable PostgreSQL 16
+        run: python -m scripts.verify_database_roles
+
       - name: Check local ETL package without deploying
         run: |
           python -m pipelines.cloud.package
