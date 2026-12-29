@@ -4,6 +4,10 @@ La API integrada en `develop` permite listar bancos y tarjetas activos, consulta
 
 ## B7 · Roles de PostgreSQL
 
+La revisión Alembic `78a24bc35ef1` registra la ausencia confirmada de exoneración por comisión. Una base positiva sin reglas ni confirmación conserva su importe documental, pero el cargo aplicable y el beneficio neto quedan indeterminados. El ranking excluye la estimación incompleta. Las filas previas parten sin confirmación. Revertir conserva los datos históricos de comisiones y reglas y pierde las confirmaciones nuevas.
+
+En PostgreSQL 16.16 desechable se comprobó el bloqueo entre dos conexiones en ambos órdenes. Solo persistió la primera operación. La API leyó el indicador de la publicación visible y el ETL importó con el valor predeterminado. Ambos roles recibieron denegaciones al intentar confirmarlo. La discrepancia entre lecturas del BIP-4221 de Interbank queda pendiente de comparar los PDF por hash. Las 25 tarjetas siguen pendientes de validación.
+
 Desde el merge `c678ea5` del PR #13, el bloque de permisos define dos logins de ejecución en un script de administración separado de Alembic. En PostgreSQL 16.16 desechable, el propietario aplicó las migraciones y preparó datos ficticios. FastAPI y el ETL usaron conexiones autenticadas con sus respectivos logins. Las credenciales aleatorias duran un ensayo.
 
 | Rol | Operaciones observadas |
