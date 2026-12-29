@@ -1,3 +1,4 @@
+from importlib import import_module
 from io import StringIO
 
 import pytest
@@ -43,11 +44,18 @@ def test_financial_migration_security_and_dependencies():
 
 def test_postgresql_schema_matches_orm():
     sql = render(revision.upgrade)
+    evidence = import_module("backend.migrations.versions.78a24bc35ef1_fee_waiver_evidence")
+    alterations = render(evidence.upgrade)
     for name in TABLES:
         table = Base.metadata.tables[name]
-        for statement in [CreateTable(table), *(CreateIndex(i) for i in table.indexes)]:
-            ddl = str(statement.compile(dialect=postgresql.dialect()))
-            assert " ".join(ddl.split()) in sql
+        ddl = str(CreateTable(table).compile(dialect=postgresql.dialect())).strip()
+        original = sql.split(f"CREATE TABLE {name} (", 1)[1].split(";", 1)[0]
+        for line in ddl.splitlines()[1:-1]:
+            clause = line.strip().rstrip(",")
+            assert (clause in original or f"ALTER TABLE {name} ADD {clause};" in alterations
+                    or f"ALTER TABLE {name} ADD COLUMN {clause};" in alterations)
+        for index in table.indexes:
+            assert str(CreateIndex(index).compile(dialect=postgresql.dialect())) in sql
 
 
 def test_product_downgrade_in_reverse_dependency_order():

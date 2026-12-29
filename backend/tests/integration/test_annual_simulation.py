@@ -2,8 +2,12 @@ from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import event
+from sqlalchemy.exc import IntegrityError
+from pydantic import ValidationError
 
 from backend.app.models import Bank, CardVersion, CreditCard, DataSource
+from backend.app.models import WaiverRule
+from backend.app.schemas.financial_product import CardFeeCreate
 from backend.app.schemas.financial_product import FinancialConditionsCreate, SpendingCategoryCreate
 from backend.app.services.card_version_service import CardVersionService
 from backend.app.services.financial_product_service import FinancialProductService
@@ -125,3 +129,21 @@ def test_review_guard(db_session, pending):
         service.review(pending.version_id, approved=True, fees_verified="false")
     with pytest.raises(ValueError, match="Rejected"):
         service.review(pending.version_id, approved=False, cashback_verified=True)
+
+
+def test_evidence_cannot_conflict_with_existing_rules(db_session, pending):
+    fee, = pending.fees
+    rule = dict(source_id=fee.source_id, rule_type="other", description="Fixture",
+                is_machine_evaluable=False)
+    fields = dict(source_id=fee.source_id, fee_type="annual_membership", charge_method="fixed",
+                  frequency="annual", no_waiver_verified=True)
+    with pytest.raises(ValidationError):
+        CardFeeCreate(**fields, source_locator=" ")
+    with pytest.raises(ValidationError):
+        CardFeeCreate(**fields, source_locator="Fixture p. 2", waivers=[rule])
+    fee.source_locator = "Fixture p. 2"
+    db_session.add(WaiverRule(fee_id=fee.fee_id, **rule))
+    db_session.flush()
+    with pytest.raises(IntegrityError), db_session.begin_nested():
+        fee.no_waiver_verified = True
+        db_session.flush()
