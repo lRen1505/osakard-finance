@@ -11,7 +11,7 @@ CENT = Decimal("0.01")
 
 def waiver(fee: CardFeeResponse, monthly: Decimal, transactions: int | None) -> bool | None:
     if not fee.waivers:
-        return False
+        return False if fee.no_waiver_verified or fee.amount == 0 else None
     if len(fee.waivers) != 1:
         return None
     rule = fee.waivers[0]

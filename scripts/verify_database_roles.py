@@ -4,6 +4,7 @@ import os
 import secrets
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from io import StringIO
 from pathlib import Path
@@ -192,6 +193,65 @@ def verify_etl(conn, engine):
     print("ETL: staging, incident, run completion, replay, identity allocation and review denials passed")
 
 
+def verify_fee_races(admin, options, password):
+    """The second writer must actually wait for the first before the FK rejects it."""
+    confirm = "UPDATE card_fees SET no_waiver_verified=true WHERE fee_id=%s"
+    insert = """INSERT INTO waiver_rules(fee_id,source_id,rule_type,description,is_machine_evaluable)
+        VALUES (%s,101,'other','Fixture',false)"""
+    for version, first, second, expected in (
+        (101, confirm, insert, (True, 0)),
+        (103, insert, confirm, (False, 1)),
+    ):
+        fee, = admin.execute("""UPDATE card_fees SET source_locator='Fixture p.2'
+            WHERE version_id=%s RETURNING fee_id""", (version,)).fetchone()
+        with psycopg.connect(**options, user="postgres", password=password) as a, \
+             psycopg.connect(**options, user="postgres", password=password) as b:
+            for conn in (a, b):
+                conn.execute("SET LOCAL statement_timeout='8s'")
+                conn.execute("SET LOCAL lock_timeout='6s'")
+            a.execute(first, (fee,))
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(b.execute, second, (fee,))
+                try:
+                    deadline = time.monotonic() + 4
+                    while not admin.execute("SELECT %s = ANY(pg_blocking_pids(%s))",
+                                            (a.info.backend_pid, b.info.backend_pid)).fetchone()[0]:
+                        if future.done() or time.monotonic() >= deadline:
+                            raise AssertionError("Second transaction did not wait for the first")
+                        time.sleep(0.025)
+                finally:
+                    a.commit()
+                try:
+                    future.result(timeout=8)
+                except psycopg.errors.ForeignKeyViolation as exc:
+                    assert exc.diag.constraint_name == "fk_rule_fee_allows_waivers"
+                    b.rollback()
+                else:
+                    raise AssertionError("Conflicting write succeeded")
+        state = admin.execute("""SELECT no_waiver_verified,
+            (SELECT count(*) FROM waiver_rules WHERE fee_id=f.fee_id)
+            FROM card_fees f WHERE fee_id=%s""", (fee,)).fetchone()
+        assert state == expected
+        print("Concurrent transactions: blocked writer rejected (23503); persisted", state)
+
+
+def verify_fee_permissions(conn, role):
+    assert conn.execute("""SELECT has_column_privilege(current_user,'card_fees','no_waiver_verified','SELECT'),
+        has_column_privilege(current_user,'card_fees','no_waiver_verified','INSERT'),
+        has_column_privilege(current_user,'card_fees','no_waiver_verified','UPDATE')""").fetchone() == (True, False, False)
+    denied(conn, """INSERT INTO card_fees(version_id,source_id,fee_type,amount,currency,frequency,
+        charge_method,source_locator,no_waiver_verified)
+        VALUES(102,102,'annual_membership',75,'PEN','annual','fixed','Fixture p.2',true)""")
+    denied(conn, "UPDATE card_fees SET no_waiver_verified=true WHERE version_id=102")
+    if role == API:
+        assert conn.execute("SELECT version_id,no_waiver_verified FROM card_fees").fetchall() == [(101, True)]
+    else:
+        assert conn.execute("""SELECT f.no_waiver_verified FROM card_fees f
+            JOIN card_versions v USING(version_id) JOIN credit_cards c USING(card_id)
+            WHERE c.slug='fixture-sample'""").fetchall() == [(False,)]
+    print(role, "fee evidence: SELECT allowed, INSERT and UPDATE rejected (42501)")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
@@ -203,6 +263,7 @@ def main():
         }):
             with psycopg.connect(**options, user="postgres", password=passwords["postgres"], autocommit=True) as admin:
                 provision(admin, passwords)
+                verify_fee_races(admin, options, passwords["postgres"])
             from backend.app.db.database import engine as api_engine
             etl_engine = create_engine(URL.create("postgresql+psycopg", ETL, passwords[ETL],
                                        options["host"], options["port"], DATABASE), hide_parameters=True)
@@ -220,6 +281,7 @@ def main():
                             verify_etl(conn, etl_engine)
                         else:
                             verify_api(conn)
+                        verify_fee_permissions(conn, role)
             finally:
                 api_engine.dispose()
                 etl_engine.dispose()

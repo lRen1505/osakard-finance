@@ -7,6 +7,8 @@ from sqlalchemy import (
     CHAR,
     CheckConstraint,
     ForeignKey,
+    ForeignKeyConstraint,
+    false,
     Identity,
     Index,
     Integer,
@@ -55,6 +57,12 @@ class WaiverRule(Base):
             "length(trim(description)) > 0",
             name="ck_waiver_rules_description",
         ),
+        # A rule can reference only a fee whose absence of waivers is unconfirmed.
+        ForeignKeyConstraint(
+            ["fee_id", "fee_no_waiver_verified"], ["card_fees.fee_id", "card_fees.no_waiver_verified"],
+            name="fk_rule_fee_allows_waivers",
+        ),
+        CheckConstraint("NOT fee_no_waiver_verified", name="ck_rule_allows_waivers"),
         Index("ix_waiver_rules_fee_id", "fee_id"),
         Index("ix_waiver_rules_source_id", "source_id"),
     )
@@ -72,8 +80,10 @@ class WaiverRule(Base):
     description: Mapped[str] = mapped_column(Text)
     is_machine_evaluable: Mapped[bool] = mapped_column(Boolean)
 
+    fee_no_waiver_verified: Mapped[bool] = mapped_column(Boolean, server_default=false())
+
     fee: Mapped["CardFee"] = relationship(
-        back_populates="waivers"
+        foreign_keys=[fee_id], back_populates="waivers"
     )
     source: Mapped["DataSource"] = relationship(
         back_populates="waivers"

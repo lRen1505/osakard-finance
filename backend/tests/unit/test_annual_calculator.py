@@ -86,8 +86,9 @@ def test_unsupported_fee(change):
 
 
 def test_costs_and_negative_net():
-    insurance = FEE | dict(fee_type="insurance", frequency="monthly", amount="1.50")
-    result = simulate(fees=[FEE | {"amount": "80"}, insurance])
+    confirmed = FEE | dict(no_waiver_verified=True, source_locator="Fixture, section 2")
+    insurance = confirmed | dict(fee_type="insurance", frequency="monthly", amount="1.50")
+    result = simulate(fees=[confirmed | {"amount": "80"}, insurance])
     assert result.other_costs == 18 and result.net_benefit == -38
     assert simulate(fees=[FEE, insurance | {"amount": None}]).net_benefit is None
 

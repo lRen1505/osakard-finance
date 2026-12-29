@@ -20,7 +20,8 @@ def create(db_session):
     bank = Bank(bank_id=1, name="Example", slug="example")
     service = CardVersionService(db_session)
 
-    def add(key, rate="1", fee="0", points=False, verified=True, pending=False, minimum="1000"):
+    def add(key, rate="1", fee="0", points=False, verified=True, pending=False, minimum="1000",
+            no_waiver=True, currency="PEN", waivers=()):
         now = datetime.now(UTC)
         today = now.astimezone(ZoneInfo("America/Lima")).date()
         source = DataSource(source_type="product_document", publisher="Example",
@@ -40,7 +41,9 @@ def create(db_session):
             rewards.append(dict(source_id=sid, reward_type="points", category_scope="all"))
         FinancialProductService(db_session).record_conditions(version.version_id, FinancialConditionsCreate(
             fees=[dict(source_id=sid, fee_type="annual_membership", frequency="annual",
-                       amount=fee, currency="PEN", charge_method="fixed")],
+                       amount=fee, currency=currency, charge_method="fixed",
+                       source_locator="Fixture, section 2", no_waiver_verified=no_waiver,
+                       waivers=[dict(source_id=sid, **rule) for rule in waivers])],
             rewards=rewards,
             requirements=[dict(source_id=sid, requirement_type="minimum_income",
                                minimum_income=minimum, currency="PEN", description="Test")],
@@ -145,3 +148,38 @@ def test_bad_category_or_profile(client):
     assert client.post(PATH, json=PROFILE | {"monthly_spending": spending}).status_code == 400
     assert client.post(PATH, json=PROFILE | {"income_min": "3000"}).status_code == 422
     assert client.post(PATH, json=PROFILE | {"monthly_spending": spending * 2}).status_code == 422
+
+
+@pytest.mark.parametrize("fee,currency,confirmed,threshold,rate,waived,cost,net", [
+    ("75", "PEN", False, None, "2", None, None, None),
+    ("0", "PEN", False, None, "2", False, "0.00", "120.00"),
+    ("75", "PEN", True, None, "2", False, "75.00", "45.00"),
+    ("75", "PEN", False, "manual", "2", None, None, None),
+    ("75", "USD", True, None, "2", None, None, None),
+    ("75", "PEN", False, None, "0", None, None, None),
+    ("75", "PEN", False, "500", "2", True, "0.00", "120.00"),
+    ("75", "PEN", False, "501", "2", False, "75.00", "45.00"),
+])
+def test_membership_evidence_in_simulation_and_ranking(
+    client, create, fee, currency, confirmed, threshold, rate, waived, cost, net
+):
+    rules = []
+    if threshold == "manual":
+        rules.append(dict(rule_type="other", description="Manual fixture"))
+    elif threshold:
+        rules.append(dict(rule_type="minimum_monthly_spend", currency="PEN", minimum_amount=threshold,
+                          is_machine_evaluable=True, description="Fixture"))
+    create(1, fee=fee, currency=currency, no_waiver=confirmed, waivers=rules, rate=rate)
+    response = client.post("/api/v1/simulations/annual", json=dict(
+        card_id=1, currency="PEN", payment_mode="full", monthly_spending=PROFILE["monthly_spending"]))
+    assert response.status_code == 200
+    data = response.json()
+    base = data["product"]["conditions"]["fees"][0]
+    assert (base["amount"], base["currency"], base["no_waiver_verified"]) == (fee + ".00", currency, confirmed)
+    estimate = data["estimate"]
+    assert (estimate["waived"], estimate["membership"], estimate["net_benefit"]) == (waived, cost, net)
+    ranking = client.post(PATH, json=PROFILE).json()
+    if net is None:
+        assert ranking["exclusions"] == {"incomplete_estimate": 1} and not ids(ranking)
+    else:
+        assert ids(ranking) == [1]

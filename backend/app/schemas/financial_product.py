@@ -99,10 +99,19 @@ class FeeFields(SourcedRecord):
 
 
 class CardFeeCreate(FeeFields):
+    no_waiver_verified: bool = Field(default=False, strict=True)
     waivers: list[WaiverRuleCreate] = Field(default_factory=list)
 
 
+    @model_validator(mode="after")
+    def validate_waiver_evidence(self) -> Self:
+        if self.no_waiver_verified and (self.waivers or not self.source_locator):
+            raise ValueError("Confirmed absence requires a source locator and no waiver rules")
+        return self
+
+
 class CardFeeResponse(FeeFields):
+    no_waiver_verified: bool = False
     fee_id: int
     source: DataSourceResponse
     waivers: list[WaiverRuleResponse]

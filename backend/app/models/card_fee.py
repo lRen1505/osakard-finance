@@ -3,6 +3,9 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
+    false,
+    UniqueConstraint,
     CHAR,
     CheckConstraint,
     ForeignKey,
@@ -55,6 +58,11 @@ class CardFee(Base):
             "maximum_amount >= 0",
             name="ck_card_fees_maximum_amount",
         ),
+        UniqueConstraint("fee_id", "no_waiver_verified", name="uq_fee_waiver_evidence"),
+        CheckConstraint(
+            "NOT no_waiver_verified OR length(trim(coalesce(source_locator, ''))) > 0",
+            name="ck_fee_no_waiver_locator",
+        ),
         Index("ix_card_fees_version_id_fee_type", "version_id", "fee_type"),
         Index("ix_card_fees_source_id", "source_id"),
     )
@@ -75,6 +83,8 @@ class CardFee(Base):
     conditions: Mapped[str | None] = mapped_column(Text)
     source_locator: Mapped[str | None] = mapped_column(Text)
 
+    no_waiver_verified: Mapped[bool] = mapped_column(Boolean, server_default=false())
+
     version: Mapped["CardVersion"] = relationship(
         back_populates="fees"
     )
@@ -82,5 +92,5 @@ class CardFee(Base):
         back_populates="fees"
     )
     waivers: Mapped[list["WaiverRule"]] = relationship(
-        back_populates="fee", passive_deletes="all", order_by="WaiverRule.waiver_id"
+        foreign_keys="WaiverRule.fee_id", back_populates="fee", passive_deletes="all", order_by="WaiverRule.waiver_id"
     )

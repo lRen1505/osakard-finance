@@ -73,6 +73,15 @@ def test_history_and_stale_capture(db_session, banks, sample):
     assert [v.fees[0].amount for v in versions] == [1, 2]
 
 
+def test_null_threshold_does_not_confirm_absence(db_session, banks, sample, client):
+    load_catalog(db_session, payload(sample | dict(annual_fee="75", monthly_spend=None)))
+    version = db_session.scalar(select(CardVersion))
+    fee, = version.fees
+    assert fee.amount == 75 and fee.waivers == [] and not fee.no_waiver_verified
+    assert version.validation_status == "pending"
+    assert client.get(f"/api/v1/credit-cards/{version.card_id}/financial-conditions").status_code == 404
+
+
 def test_partial_load_and_safe_issue(db_session, banks, sample):
     run = load_catalog(db_session, payload(sample, sample, {"invalid": "private"}))
     assert (run.records_processed, run.records_inserted, run.records_rejected) == (3, 1, 1)

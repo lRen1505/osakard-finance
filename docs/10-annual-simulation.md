@@ -29,6 +29,12 @@ Dejar el indicador desactivado si hay dudas. Las 25 observaciones de B2 por sí 
 
 ## Cálculo
 
+La revisión `78a24bc35ef1` añade `no_waiver_verified` por comisión. Para activarlo, el revisor debe comprobar que la fuente citada excluye expresamente la exoneración y registrar la página o sección en `source_locator`. La base impide combinar esa confirmación con reglas. El ETL deja el indicador desactivado.
+
+Para una comisión fija positiva en PEN sin reglas, únicamente esa confirmación permite estimar el cargo íntegro. Mientras falte, se conserva el importe base en las condiciones del producto y el cargo aplicable y el beneficio neto quedan indeterminados. El ranking excluye la estimación incompleta. Una base verificada de cero conserva el cargo cero.
+
+La migración conserva las filas y deja las confirmaciones anteriores en falso. Una reversión conserva las comisiones, los localizadores y las reglas, pero elimina el indicador. Tras una nueva actualización se requiere volver a acreditar cada confirmación.
+
 Se repite el gasto elegible mensual durante doce meses. Se mantienen constantes las reglas visibles en la fecha de consulta. El resultado es una estimación informativa, sin garantía de vigencia futura.
 
 1. Multiplicar el gasto elegible por la tasa en puntos porcentuales y dividir entre 100. Solo se procesan reglas automáticas `cashback` con unidad `percentage`. Los alcances `all`, `specific` y `excluded` representan todas las categorías, una selección o su complemento. No se suman bases superpuestas. Si falta clasificar gasto positivo para una regla por categorías, el cashback queda indeterminado.
@@ -40,6 +46,8 @@ Se repite el gasto elegible mensual durante doce meses. Se mantienen constantes 
 Con `financed` se informa el consumo anual, las condiciones publicadas y la advertencia `financing_not_modeled`. Los importes de costos, devoluciones y neto quedan sin estimar. No se calculan intereses de cuotas ni se recomiendan productos.
 
 ## Verificación
+
+`python -m scripts.verify_database_roles` reproduce el ensayo con dos transacciones en PostgreSQL 16 desechable. Comprueba el bloqueo efectivo, la violación de clave foránea del segundo escritor y el estado persistido en ambos órdenes. También comprueba la lectura del indicador y las denegaciones de escritura con los logins de API y ETL.
 
 El caso hipotético CA04 usa 500 soles mensuales, 1 % sin límites ni exclusiones, membresía cero y ausencia confirmada de otros cargos. El resultado es 60 soles anuales. Reproducir las pruebas aisladas desde la raíz.
 
