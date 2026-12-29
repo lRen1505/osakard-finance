@@ -8,7 +8,9 @@ function Amount({name,title,required=false}) {
 }
 function Estimate({simulation}) {
   const e = simulation.estimate
-  return <><dl>{Object.entries({annual_spend:'Gasto anual',cashback:'Cashback',membership:'Membresía',other_costs:'Otros costos',annual_costs:'Costos anuales',net_benefit:'Beneficio neto anual'}).map(([key,title]) => <div key={key}><dt>{title}</dt><dd>{money(e[key],simulation.currency)}</dd></div>)}
+  const memberships = simulation.product.conditions.fees.filter(f => f.fee_type === 'annual_membership')
+  const base = memberships.length === 1 ? memberships[0] : null
+  return <><dl><div><dt>Membresía base anual</dt><dd>{money(base?.amount,base?.currency)}</dd></div>{Object.entries({annual_spend:'Gasto anual',cashback:'Cashback',membership:'Cargo de membresía estimado',other_costs:'Otros costos',annual_costs:'Costos anuales',net_benefit:'Beneficio neto anual'}).map(([key,title]) => <div key={key}><dt>{title}</dt><dd>{money(e[key],simulation.currency)}</dd></div>)}
     <div><dt>Exoneración</dt><dd>{e.waived == null ? 'Sin verificar' : e.waived ? 'Aplica' : 'No aplica'}</dd></div></dl><Notes values={e.warnings}/><Notes values={simulation.assumptions}/></>
 }
 function Recommendations({result}) {

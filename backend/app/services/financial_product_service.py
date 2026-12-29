@@ -52,7 +52,7 @@ class FinancialProductService:
             ]
             version.fees = [
                 CardFee(
-                    **fee.model_dump(exclude={"waivers"}),
+                    **fee.model_dump(exclude={"waivers"}, exclude_defaults=True),
                     waivers=[WaiverRule(**rule.model_dump()) for rule in fee.waivers],
                 )
                 for fee in data.fees

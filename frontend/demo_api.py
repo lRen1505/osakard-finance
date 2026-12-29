@@ -32,7 +32,9 @@ def seed(session):
         session.flush()
         sid = source.source_id
         fees = [] if key == 7 else [dict(source_id=sid, fee_type="annual_membership",
-                    frequency="annual", amount="0" if key == 1 else "20", currency="PEN", charge_method="fixed")]
+                    frequency="annual", amount={1: "0", 6: "75"}.get(key, "20"), currency="PEN",
+                    charge_method="fixed", no_waiver_verified=key in (2, 3, 4, 5),
+                    source_locator="Fictitious demo terms, membership section")]
         terms = FinancialConditionsCreate(fees=fees, rewards=[dict(source_id=sid, reward_type="cashback",
             reward_rate="1", reward_unit="percentage", category_scope="all", cap_period="unlimited",
             is_machine_evaluable=True)], requirements=[dict(source_id=sid, requirement_type="minimum_income",
