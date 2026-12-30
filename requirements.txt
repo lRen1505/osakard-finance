@@ -1,0 +1,8 @@
+# Public ASGI runtime. ETL, test and migration dependencies stay out of the function.
+fastapi==0.165.0
+pydantic==2.14.4
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+uvicorn==0.55.0
+tzdata==2026.6

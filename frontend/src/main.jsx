@@ -28,7 +28,7 @@ function App() {
   else if (/^(tarjeta|simular)\/[1-9]\d*$/.test(route)) screen = page === 'tarjeta' ? <Detail id={id}/> : <Profile key={id} cardId={id}/>
   else screen = <><h1>Página no encontrada</h1><a href="#inicio">Ir al inicio</a></>
   return <><a className="skip" href="#contenido" onClick={e => {e.preventDefault();main.current.focus()}}>Saltar al contenido</a><header><div className="wrap top"><a className="brand" href="#inicio">Osakard <i>Finance</i></a><nav aria-label="Principal">{Object.entries({catalogo:'Catálogo',comparar:'Comparar',perfil:'Mi perfil',metodo:'Método'}).map(([key,name]) => <a key={key} href={'#'+key} aria-current={page === key ? 'page' : undefined}>{name}</a>)}</nav></div></header>
-  {import.meta.env.MODE === 'demo' && <div className="demo">Demostración local · Datos ficticios de prueba</div>}
+  {import.meta.env.MODE === 'demo' && <div className="demo">{import.meta.env.VITE_API_ORIGIN ? 'Demostración' : 'Demostración local'} · Datos ficticios de prueba</div>}
   <main id="contenido" ref={main} tabIndex="-1" className="wrap">{screen}</main>
   <footer className="wrap">Osakard Finance · Perú <a href="#metodo">Metodología y privacidad</a></footer></>
 }

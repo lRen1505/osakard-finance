@@ -286,6 +286,29 @@ def verify_fee_permissions(conn, role):
     print(role, "fee evidence: SELECT allowed, INSERT and UPDATE rejected (42501)")
 
 
+def verify_service_boundary(admin):
+    # Sentinels model unrelated objects, including one in the shared public schema.
+    admin.execute("""CREATE SCHEMA managed_fixture;
+        CREATE TABLE managed_fixture.sample(id integer);
+        GRANT USAGE ON SCHEMA managed_fixture TO service_role;
+        GRANT SELECT ON managed_fixture.sample TO service_role;
+        CREATE TABLE public.unrelated_fixture(id integer);
+        ALTER TABLE public.unrelated_fixture ENABLE ROW LEVEL SECURITY""")
+    script = (ROOT / "infrastructure/postgresql/restrict_service_role.sql").read_text("utf8")
+    admin.execute(script)
+    admin.execute(script)
+    with admin.transaction():
+        admin.execute("SET LOCAL ROLE service_role")
+        for query in ("SELECT version_id FROM public.card_versions",
+                      "UPDATE public.card_fees SET no_waiver_verified=true",
+                      "SELECT last_value FROM public.banks_bank_id_seq"):
+            denied(admin, query)
+        admin.execute("SELECT id FROM managed_fixture.sample")
+        admin.execute("SELECT id FROM public.unrelated_fixture")
+        assert admin.execute("SELECT rolbypassrls FROM pg_roles WHERE rolname=current_user").fetchone() == (True,)
+    admin.execute("DROP TABLE public.unrelated_fixture")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--hosted-baseline", action="store_true", help="Exercise hosted ACLs on disposable PostgreSQL 17")
@@ -310,7 +333,8 @@ def main():
                         assert admin.execute("SELECT count(*) FROM card_versions").fetchone() == (3,)
                         assert admin.execute("""SELECT has_column_privilege(current_user,'card_fees',
                             'no_waiver_verified','UPDATE')""").fetchone() == (True,)
-                    print("Hosted baseline: legacy data preserved, PUBLIC TEMP retained; service_role can read pending versions and update fee evidence")
+                    verify_service_boundary(admin)
+                    print("Hosted baseline: broad service access reproduced, then restricted on application objects")
                 verify_fee_races(admin, options, passwords["postgres"])
             from backend.app.db.database import engine as api_engine
             etl_engine = create_engine(URL.create("postgresql+psycopg", ETL, passwords[ETL],

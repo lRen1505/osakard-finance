@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:hosted": "node build-hosted.mjs",
     "preview": "vite preview",
     "test": "playwright test"
   },
