@@ -268,3 +268,7 @@ Antes de un despliegue público, separar roles y verificar privilegios mínimos,
 Quedan para etapas autorizadas la refactorización de las conexiones y del aislamiento (M-05) y la medición de cobertura. Cada merge requiere aprobación expresa.
 
 El [roadmap](docs/08-roadmap.md) mantiene las etapas de versionado de condiciones financieras, fuentes, ETL, comparación, recomendación, simulación, frontend, CI/CD, despliegue, IA y Cloud Analytics.
+
+## Cierre B7 para revisión
+
+PR #16 integrado en develop (f114757). Comprobados en PostgreSQL 17 ficticio los permisos restringidos de service_role y el funcionamiento de la API y del ETL. El entrypoint de demo, readiness y CORS se probaron localmente. Pasaron 353 pruebas Python y ocho recorridos de navegador, además de la compilación. Las 25 fichas siguen pendientes. [Controles, alternativas de respaldo y preparación de alojamiento](docs/15-launch-controls.md).

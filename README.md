@@ -16,72 +16,20 @@ Plataforma inteligente de recomendación y análisis de productos financieros.
 
 </div>
 
-El frontend del MVP permite explorar, comparar y simular tarjetas con los contratos de FastAPI. [Probar la demostración local en Windows](frontend/README.md)
+## Del documento bancario a una recomendación explicable
 
----
+Proyecto de portafolio para comparar tarjetas peruanas. Un ETL idempotente conserva fuente y vigencia, PostgreSQL separa observaciones pendientes de versiones publicadas y FastAPI calcula costos anuales con aritmética decimal. React permite comparar hasta tres alternativas y muestra cuándo faltan condiciones para estimar el beneficio. El perfil se procesa en memoria.
 
-## 📌 Sobre el proyecto
+**Probar el proyecto.** La demo funciona en Windows con siete tarjetas ficticias y SQLite temporal. El inventario real comprende 25 fichas de cinco bancos, pendientes de aprobación. [Iniciar la demo](frontend/README.md)
 
-Osakard Finance es una plataforma Fintech orientada a facilitar la toma de decisiones financieras mediante el análisis de datos, la automatización y la inteligencia artificial.
-
-Su primera versión estará enfocada en la comparación y recomendación personalizada de tarjetas de crédito de las principales entidades bancarias del Perú.
-
-## 🎯 Objetivo
-
-Ayudar a los usuarios a identificar los productos financieros que mejor se adapten a sus necesidades, hábitos de consumo y capacidad económica.
-
-## 🚀 Funcionalidades previstas
-
-- Comparador de tarjetas de crédito.
-- Motor de recomendaciones personalizadas.
-- Simulador de compras en cuotas.
-- Calculadora de costos y beneficios anuales.
-- Automatización de datos bancarios.
-- Asistente financiero Osaka AI.
-- Dashboard de análisis financiero.
-
-## 🏦 Mercado inicial
-
-- BCP
-- Interbank
-- BBVA
-- Scotiabank
-- Banco Falabella
-
-## 🛠️ Stack tecnológico propuesto
-
-| Área | Tecnología |
+| Evidencia de ingeniería | Dónde revisarla |
 |---|---|
-| Frontend | React, Tailwind CSS |
-| Backend | Python, FastAPI |
-| Database | PostgreSQL |
-| Data Engineering | Pandas, Scrapy |
-| Artificial Intelligence | Ollama, RAG |
-| Cloud Computing | AWS, LocalStack |
-| DevOps | Docker, GitHub Actions |
-| Business Intelligence | Power BI |
-| Version Control | Git, GitHub |
+| Ingesta por eventos, trazabilidad y reintentos | [Laboratorio S3, SQS y Lambda](docs/12-cloud-etl.md) |
+| Cálculo con datos incompletos y clasificación explicada | [Simulador](docs/10-annual-simulation.md) y [recomendaciones](docs/11-recommendations.md) |
+| PostgreSQL desechable, privilegios y pruebas de navegador | [Backend CI](https://github.com/lRen1505/osakard-finance/actions/workflows/backend-ci.yml) y [Frontend CI](https://github.com/lRen1505/osakard-finance/actions/workflows/frontend-ci.yml) |
+| Estado del MVP y decisión de lanzamiento | [Roadmap](docs/08-roadmap.md), [ensayo y piloto](docs/14-release-readiness.md) y [controles de lanzamiento](docs/15-launch-controls.md) |
 
-## 🗺️ Roadmap
-
-Con la API en ejecución, abre `/docs` para consultar Swagger o `/openapi.json` para descargar el contrato. Los ejemplos son ficticios. `GET /api/v1/health` comprueba la disponibilidad de la API sin consultar la base de datos.
-
-La API permite consultar bancos y tarjetas activas de bancos activos. El listado `GET /api/v1/credit-cards/` admite el filtro opcional `bank_id`. El detalle se consulta con `GET /api/v1/credit-cards/{card_id}`. Los identificadores de banco y tarjeta deben estar entre 1 y 9223372036854775807, inclusive. Los valores fuera del rango producen HTTP 422. Consulta el [estado del proyecto](PROJECT_STATUS.md) para conocer las verificaciones realizadas.
-
-
-- [x] Fase 1 - Documentación e investigación.
-- [ ] Fase 2 - Ingeniería de datos.
-- [ ] Fase 3 - Motor de recomendación.
-- [ ] Fase 4 - Desarrollo Full Stack.
-- [ ] Fase 5 - Cloud Computing y DevOps.
-- [ ] Fase 6 - Inteligencia artificial.
-- [ ] Fase 7 - Cloud Analytics.
-- [ ] Fase 8 - Portafolio profesional.
-
-**Próxima fase:** Ingeniería de datos.
-
-**Primera versión objetivo:** MVP v0.1.0.
-
+Con la API local en ejecución, abre `/docs` para explorar Swagger. `GET /api/v1/health` comprueba que el proceso responde.
 
 ## Recomendaciones
 
@@ -89,7 +37,7 @@ La API permite consultar bancos y tarjetas activas de bancos activos. El listado
 
 ## Simulación anual
 
-El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales en PEN mediante `POST /api/v1/simulations/annual`. Calcula cashback, membresía, otros costos y beneficio anual para pago total. Si falta evidencia, devuelve importes desconocidos como `null`. Requiere el esquema de la revisión `f832ad1c2470`, ensayada solo en PostgreSQL local. No almacena el perfil.
+El [simulador financiero](docs/10-annual-simulation.md) recibe gastos mensuales en PEN mediante `POST /api/v1/simulations/annual`. Calcula cashback, membresía, otros costos y beneficio anual para pago total. Si falta evidencia, devuelve importes desconocidos como `null`. La distinción de evidencia de exoneración requiere la revisión `78a24bc35ef1`, ensayada solo en PostgreSQL local. No almacena el perfil.
 
 ## ETL local por eventos
 

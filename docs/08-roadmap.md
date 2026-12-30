@@ -901,3 +901,7 @@ necesidades del usuario.
 ---
 
 Osakard Finance | Project Documentation
+
+### B7 · Controles antes de promover v0.1.0
+
+Preparados el despliegue manual de dos proyectos y el control de permisos de service_role ensayado en PostgreSQL 17. Pendientes de autorización y evidencia: anfitrión de respaldo protegido, restauración real, permisos y migraciones en destino, revisión individual de las tres CMR, piloto con diez participantes, HTTPS, registros, rendimiento y reversión en alojamiento. [Criterios de decisión](15-launch-controls.md).
