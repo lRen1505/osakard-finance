@@ -54,6 +54,9 @@ jobs:
       - name: Verify API and ETL permissions in disposable PostgreSQL 16
         run: python -m scripts.verify_database_roles
 
+      - name: Rehearse the hosted baseline in disposable PostgreSQL 17
+        run: python -m scripts.verify_database_roles --hosted-baseline
+
       - name: Check local ETL package without deploying
         run: |
           python -m pipelines.cloud.package
