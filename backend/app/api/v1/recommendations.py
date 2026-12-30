@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.app.api.profile_route import ProfileRoute
 from backend.app.db.database import get_db
 from backend.app.schemas.error import ErrorResponse
 from backend.app.schemas.recommendation import RecommendationRequest, RecommendationResponse
 from backend.app.services.recommendation_service import RecommendationService
 from backend.app.services.simulation_service import InvalidCategory
 
-router = APIRouter(tags=["Recommendations"])
+router = APIRouter(tags=["Recommendations"], route_class=ProfileRoute)
 
 
 @router.post(
@@ -18,9 +19,8 @@ router = APIRouter(tags=["Recommendations"])
                 "lower costs and card ID determine order. Bank approval is never guaranteed.",
     responses={400: {"model": ErrorResponse, "description": "Unknown or inactive category"}},
 )
-def recommend_cards(profile: RecommendationRequest, response: Response,
+def recommend_cards(profile: RecommendationRequest,
                     db: Session = Depends(get_db)) -> RecommendationResponse:
-    response.headers["Cache-Control"] = "no-store"
     try:
         return RecommendationService(db).recommend(profile)
     except InvalidCategory as exc:

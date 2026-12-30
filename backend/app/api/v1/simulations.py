@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.app.api.profile_route import ProfileRoute
 from backend.app.db.database import get_db
 from backend.app.schemas.error import ErrorResponse
 from backend.app.schemas.simulation import AnnualRequest, AnnualResponse
 from backend.app.services.simulation_service import InvalidCategory, SimulationService
 
-router = APIRouter(tags=["Simulations"])
+router = APIRouter(tags=["Simulations"], route_class=ProfileRoute)
 
 
 @router.post(

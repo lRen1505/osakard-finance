@@ -88,8 +88,18 @@ def test_financed(client, published):
     assert data["product"]["conditions"]["fees"]
 
 
+@pytest.mark.parametrize("path", [PATH, "/api/v1/recommendations"])
+def test_invalid_profile_kept_private(client, path):
+    response = client.post(path, json={"private-fixture-key": "private-fixture-value"})
+    assert response.status_code == 422
+    assert "private-fixture" not in response.text
+    assert response.headers["Cache-Control"] == "no-store"
+
+
 def test_unpublished(client, pending):
-    assert client.post(PATH, json=PROFILE).status_code == 404
+    response = client.post(PATH, json=PROFILE)
+    assert response.status_code == 404
+    assert response.headers["Cache-Control"] == "no-store"
 
 
 @pytest.mark.parametrize("reason", ["expired", "inactive", "bank"])
