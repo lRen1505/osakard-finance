@@ -4,6 +4,8 @@ La API integrada en `develop` permite listar bancos y tarjetas activos, consulta
 
 ## B7 · Roles de PostgreSQL
 
+La [decisión de lanzamiento v0.1.0](docs/14-release-readiness.md) separa la demo ficticia del catálogo real. El ensayo de PostgreSQL 17.12 preservó datos previos y TEMPORARY de PUBLIC durante la actualización desde `4cc94c6387c0` hasta `78a24bc35ef1`. La restauración ficticia y las pruebas locales de privacidad y carga pasaron. Siguen pendientes las sesiones con diez personas, HTTPS público, recuperación real y la aprobación de las fichas.
+
 La revisión Alembic `78a24bc35ef1` registra la ausencia confirmada de exoneración por comisión. Una base positiva sin reglas ni confirmación conserva su importe documental, pero el cargo aplicable y el beneficio neto quedan indeterminados. El ranking excluye la estimación incompleta. Las filas previas parten sin confirmación. Revertir conserva los datos históricos de comisiones y reglas y pierde las confirmaciones nuevas.
 
 En PostgreSQL 16.16 desechable se comprobó el bloqueo entre dos conexiones en ambos órdenes. Solo persistió la primera operación. La API leyó el indicador de la publicación visible y el ETL importó con el valor predeterminado. Ambos roles recibieron denegaciones al intentar confirmarlo. La discrepancia entre lecturas del BIP-4221 de Interbank queda pendiente de comparar los PDF por hash. Las 25 tarjetas siguen pendientes de validación.
