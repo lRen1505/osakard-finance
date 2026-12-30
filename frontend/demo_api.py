@@ -1,5 +1,6 @@
 """Local-only FastAPI demo. Start from the repository root as a module."""
 import argparse
+from contextlib import contextmanager
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -46,10 +47,8 @@ def seed(session):
     session.commit()
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--empty", action="store_true")
-    args = parser.parse_args()
+@contextmanager
+def demo_application(empty=False):
     with TemporaryDirectory() as folder:
         engine = sqlalchemy.create_engine(sqlalchemy.URL.create("sqlite", database=str(Path(folder)/"demo.sqlite")))
         try:
@@ -62,12 +61,20 @@ def main():
             if database.engine is not engine:
                 raise RuntimeError("Demo database isolation failed")
             database.Base.metadata.create_all(engine)
-            if not args.empty:
+            if not empty:
                 with Session(engine) as session:
                     seed(session)
-            uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)
+            yield app
         finally:
             engine.dispose()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--empty", action="store_true")
+    args = parser.parse_args()
+    with demo_application(args.empty) as app:
+        uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)
 
 
 if __name__ == "__main__":

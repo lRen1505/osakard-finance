@@ -5,13 +5,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, URL
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 
 from backend.app.db.base import Base
 
 
 # Load environment variables
 BASE_DIR = Path(__file__).resolve().parents[3]
-load_dotenv(BASE_DIR / ".env", interpolate=False)
+if os.getenv("VERCEL") != "1":
+    load_dotenv(BASE_DIR / ".env", interpolate=False)
 
 
 # Database connection configuration
@@ -32,8 +34,8 @@ DATABASE_URL = URL.create(
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_size=2,
-    max_overflow=2,
+    **({"poolclass": NullPool} if os.getenv("VERCEL") == "1" else {"pool_size": 2, "max_overflow": 2}),
+    hide_parameters=True,
     connect_args={"connect_timeout": 10}
 )
 
