@@ -1,4 +1,5 @@
 """Run from the repository root: python -m scripts.verify_database_roles."""
+import argparse
 import json
 import os
 import secrets
@@ -31,7 +32,7 @@ def docker(*args, env=None):
 
 
 @contextmanager
-def disposable_postgres(password):
+def disposable_postgres(password, major=16):
     endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}")
     if os.getenv("DOCKER_HOST") or not endpoint.startswith(("npipe://", "unix://")):
         raise RuntimeError("A local Docker socket is required")
@@ -39,7 +40,7 @@ def disposable_postgres(password):
                        "--tmpfs", "/var/lib/postgresql/data", "-p", "127.0.0.1::5432",
                        "-e", "POSTGRES_PASSWORD", "-e", "POSTGRES_DB=" + DATABASE,
                        "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
-                       "postgres:16", env={**os.environ, "POSTGRES_PASSWORD": password})
+                       f"postgres:{major}", env={**os.environ, "POSTGRES_PASSWORD": password})
     try:
         binding = docker("port", container, "5432/tcp")
         host, port = binding.split(":")
@@ -56,21 +57,49 @@ def disposable_postgres(password):
                 time.sleep(0.3)
         else:
             raise RuntimeError("Disposable database did not become ready")
-        assert int(version) // 10000 == 16
+        assert int(version) // 10000 == major
         print("PostgreSQL", version, "on disposable loopback binding")
         yield options
     finally:
         docker("rm", "-f", "-v", container)
 
 
-def provision(admin, passwords):
+def migrate_hosted_fixture(admin):
+    """Replay only the known public-schema baseline and application migration chain."""
+    admin.execute("CREATE ROLE service_role NOLOGIN BYPASSRLS; CREATE ROLE supabase_admin NOLOGIN")
+    for owner in ("postgres", "supabase_admin"):
+        for objects in ("TABLES", "SEQUENCES", "FUNCTIONS"):
+            admin.execute(sql.SQL("ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA public "
+                                  "GRANT ALL ON {} TO anon,authenticated,service_role").format(
+                                      sql.Identifier(owner), sql.SQL(objects)))
+    revisions = ("4cc94c6387c0", "b9e240cde817", "c8a4913fe620", "f832ad1c2470", "78a24bc35ef1")
+    previous = None
+    for revision in revisions:
+        output = StringIO()
+        config = Config(str(ROOT / "alembic.ini"), output_buffer=output)
+        command.upgrade(config, f"{previous}:{revision}" if previous else revision, sql=True)
+        admin.execute(output.getvalue())
+        assert admin.execute("SELECT version_num FROM alembic_version").fetchall() == [(revision,)]
+        if previous is None:
+            assert admin.execute("SELECT count(*) FROM pg_tables WHERE schemaname='public'").fetchone() == (3,)
+            admin.execute("INSERT INTO banks(bank_id,name,slug) VALUES(999,'Legacy fixture','legacy')")
+            admin.execute("INSERT INTO credit_cards(card_id,bank_id,name,slug) VALUES(999,999,'Legacy','legacy')")
+        previous = revision
+    assert admin.execute("SELECT bank_id FROM credit_cards WHERE card_id=999").fetchone() == (999,)
+    admin.execute("SET osakard.preserve_public_temp='on'")
+
+
+def provision(admin, passwords, hosted=False):
     from backend.app.db.database import engine
     assert engine.url.username == API
     output = StringIO()
     config = Config(str(ROOT / "alembic.ini"), output_buffer=output)
-    command.upgrade(config, "head", sql=True)
     admin.execute("CREATE ROLE anon; CREATE ROLE authenticated")
-    admin.execute(output.getvalue())
+    if hosted:
+        migrate_hosted_fixture(admin)
+    else:
+        command.upgrade(config, "head", sql=True)
+        admin.execute(output.getvalue())
     admin.execute((ROOT / "infrastructure/postgresql/runtime_roles.sql").read_text("utf8"))
     for role in (API, ETL):
         admin.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(
@@ -103,7 +132,7 @@ def denied(conn, statement):
     raise AssertionError("Expected insufficient privilege: " + statement)
 
 
-def verify_identity(conn, role):
+def verify_identity(conn, role, preserve_temp=False):
     assert conn.execute("SELECT session_user,current_user").fetchone() == (role, role)
     assert conn.execute("""SELECT NOT(rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)
         AND NOT EXISTS (SELECT FROM pg_auth_members WHERE member=r.oid)
@@ -114,8 +143,13 @@ def verify_identity(conn, role):
     assert conn.execute("""SELECT count(*) FROM pg_class WHERE relkind='S'
         AND relnamespace='public'::regnamespace
         AND has_sequence_privilege(current_user,oid,'USAGE,SELECT,UPDATE')""").fetchone() == (0,)
+    if preserve_temp:
+        with conn.transaction():
+            conn.execute("CREATE TEMP TABLE permitted(id int) ON COMMIT DROP")
+    else:
+        denied(conn, "CREATE TEMP TABLE forbidden(id int)")
     for statement in ("CREATE SCHEMA forbidden", "CREATE TABLE public.forbidden(id int)",
-                      "CREATE TEMP TABLE forbidden(id int)", "ALTER TABLE banks DISABLE ROW LEVEL SECURITY",
+                      "ALTER TABLE banks DISABLE ROW LEVEL SECURITY",
                       "ALTER ROLE CURRENT_USER BYPASSRLS", "SET ROLE postgres",
                       "GRANT osakard_api TO osakard_etl",
                       "SELECT nextval('card_versions_version_id_seq')",
@@ -253,16 +287,30 @@ def verify_fee_permissions(conn, role):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hosted-baseline", action="store_true", help="Exercise hosted ACLs on disposable PostgreSQL 17")
+    hosted = parser.parse_args().hosted_baseline
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     passwords = {key: secrets.token_urlsafe(32) for key in ("postgres", API, ETL)}
-    with disposable_postgres(passwords["postgres"]) as options:
+    with disposable_postgres(passwords["postgres"], 17 if hosted else 16) as options:
         with patch.object(dotenv, "load_dotenv", return_value=False), patch.dict(os.environ, {
             "DB_USER": API, "DB_PASSWORD": passwords[API], "DB_NAME": DATABASE,
             "DB_HOST": options["host"], "DB_PORT": str(options["port"]), "DB_SSLMODE":"disable",
         }):
             with psycopg.connect(**options, user="postgres", password=passwords["postgres"], autocommit=True) as admin:
-                provision(admin, passwords)
+                provision(admin, passwords, hosted)
+                if hosted:
+                    assert admin.execute("""SELECT EXISTS(SELECT FROM pg_database d,
+                        LATERAL aclexplode(coalesce(d.datacl,acldefault('d',d.datdba))) a
+                        WHERE d.datname=current_database() AND a.grantee=0
+                        AND a.privilege_type='TEMPORARY')""").fetchone() == (True,)
+                    with admin.transaction():
+                        admin.execute("SET LOCAL ROLE service_role")
+                        assert admin.execute("SELECT count(*) FROM card_versions").fetchone() == (3,)
+                        assert admin.execute("""SELECT has_column_privilege(current_user,'card_fees',
+                            'no_waiver_verified','UPDATE')""").fetchone() == (True,)
+                    print("Hosted baseline: legacy data preserved, PUBLIC TEMP retained; service_role can read pending versions and update fee evidence")
                 verify_fee_races(admin, options, passwords["postgres"])
             from backend.app.db.database import engine as api_engine
             etl_engine = create_engine(URL.create("postgresql+psycopg", ETL, passwords[ETL],
@@ -276,12 +324,15 @@ def main():
                         if "password authentication failed" not in str(exc):
                             raise
                     with psycopg.connect(**options, user=role, password=passwords[role], autocommit=True) as conn:
-                        verify_identity(conn, role)
+                        verify_identity(conn, role, hosted)
                         if role == ETL:
                             verify_etl(conn, etl_engine)
                         else:
                             verify_api(conn)
                         verify_fee_permissions(conn, role)
+                        runtime_engine = etl_engine if role == ETL else api_engine
+                        with runtime_engine.connect() as session:
+                            assert session.exec_driver_sql("SELECT session_user,current_user").one() == (role, role)
             finally:
                 api_engine.dispose()
                 etl_engine.dispose()

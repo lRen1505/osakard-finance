@@ -7,7 +7,11 @@ CREATE ROLE osakard_etl LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NORE
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 DO $$
 BEGIN
-    EXECUTE format('REVOKE TEMPORARY, CREATE ON DATABASE %I FROM PUBLIC', current_database());
+    IF current_setting('osakard.preserve_public_temp', true) = 'on' THEN
+        EXECUTE format('REVOKE CREATE ON DATABASE %I FROM PUBLIC', current_database());
+    ELSE
+        EXECUTE format('REVOKE TEMPORARY, CREATE ON DATABASE %I FROM PUBLIC', current_database());
+    END IF;
 END $$;
 GRANT USAGE ON SCHEMA public TO osakard_api, osakard_etl;
 

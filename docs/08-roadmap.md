@@ -306,6 +306,7 @@ Actividades:
   - [x] Definir logins separados para API y ETL y verificar sus permisos efectivos, secuencias y RLS con datos ficticios en PostgreSQL 16 desechable. [Ensayo reproducible](../scripts/verify_database_roles.py)
   - [ ] Aprovisionar y validar los roles en el entorno de destino con autorización independiente.
 - [ ] Configurar base de datos Cloud.
+  - [x] Reproducir la base histórica en PostgreSQL 17 desechable y verificar identidades, RLS y permisos conservando TEMPORARY de PUBLIC. [Criterios de lanzamiento, guía de usabilidad y primer catálogo propuesto](14-release-readiness.md)
 - [ ] Desplegar backend en Vercel.
 - [ ] Desplegar frontend en Vercel.
 - [ ] Validar conexiones y permisos.
